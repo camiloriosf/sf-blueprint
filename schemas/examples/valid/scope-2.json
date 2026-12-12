@@ -1,0 +1,10 @@
+{
+  "schema_version": "0.1.0",
+  "include": ["src/billing/records/**", "docs/**"],
+  "exclude": ["docs/archive/**"],
+  "resources": ["schema-migrations"],
+  "mode": "exclusive_write",
+  "extensions": {
+    "area": "billing"
+  }
+}

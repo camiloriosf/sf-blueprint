@@ -1,0 +1,1 @@
+Breaks the if/then converse: an empty new_failures list requires status "pass". status is "fail" and new_failures is empty.

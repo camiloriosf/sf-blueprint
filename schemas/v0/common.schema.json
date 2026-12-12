@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/common.schema.json",
+  "title": "Common definitions",
+  "description": "Shared shapes for the v0 contracts. This file is not a document type. Document schemas reference these definitions by relative URI.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+      "description": "Opaque identifier. One to 128 characters: ASCII letters, digits, period, underscore, colon, or hyphen."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 date-time with a timezone offset. A trailing Z is the UTC offset."
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "Contracts version as major.minor.patch. v0 documents carry 0.1.0. The pattern does not pin that value. Pre-release and build suffixes are outside this pattern."
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Who did something.",
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["human", "agent", "system"],
+          "description": "human, agent, or system."
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A configured reviewer. kind uses the same three values as actor.kind. model_ref is an opaque team label and is never interpreted.",
+      "required": ["id", "kind"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["human", "agent", "system"]
+        },
+        "model_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque team label. Readers do not interpret it."
+        }
+      }
+    },
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "An amount of money.",
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "Quantity. The schema does not restrict the sign."
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217 alphabetic code. The schema checks the three-letter shape, not the code registry."
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional usage figures. Each property may be omitted. An empty object is allowed.",
+      "properties": {
+        "tokens_in": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens_out": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "amount": {
+          "$ref": "#/$defs/money"
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A structured error. The six v0 document types do not carry this object.",
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable code. Any non-empty string is allowed."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable description."
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Team-specific fields. The shape is free. Readers ignore keys they do not know."
+    }
+  }
+}

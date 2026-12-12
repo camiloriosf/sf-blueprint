@@ -1,0 +1,28 @@
+{
+  "seq": 2,
+  "id": "event-2",
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-2",
+  "task_id": "task-2",
+  "type": "gate.decided",
+  "at": "2026-12-12T18:40:00-03:00",
+  "actor": {
+    "kind": "system",
+    "id": "system-1"
+  },
+  "data": {
+    "gate_result_id": "gate-2",
+    "status": "fail"
+  },
+  "cost": {
+    "tokens_in": 1200,
+    "tokens_out": 300,
+    "amount": {
+      "amount": 0.02,
+      "currency": "USD"
+    }
+  },
+  "extensions": {
+    "team_tag": "billing"
+  }
+}

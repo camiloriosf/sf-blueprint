@@ -1,0 +1,32 @@
+{
+  "id": "wo-1",
+  "schema_version": "0.1.0",
+  "title": "Add a billing record",
+  "goal": "Record one billing entry and show it in the report.",
+  "source": {
+    "kind": "manual"
+  },
+  "repo": {
+    "ref": "repo-1",
+    "base_revision": "rev-1"
+  },
+  "plan": {
+    "mode": "planner"
+  },
+  "policies": {
+    "max_parallel": 1,
+    "review": {
+      "mode": "all_must_pass",
+      "reviewers": [
+        {
+          "id": "reviewer-1",
+          "kind": "human"
+        }
+      ]
+    }
+  },
+  "known_failures": [],
+  "state": "submitted",
+  "created_at": "2026-12-12T18:00:00Z",
+  "updated_at": "2026-12-12T18:00:00Z"
+}

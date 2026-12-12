@@ -1,0 +1,13 @@
+{
+  "seq": 1,
+  "id": "event-1",
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-1",
+  "type": "work_order.submitted",
+  "at": "2026-12-12T18:00:00Z",
+  "actor": {
+    "kind": "human",
+    "id": "person-1"
+  },
+  "data": {}
+}

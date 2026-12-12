@@ -1,0 +1,1 @@
+Breaks the type enum. "run.stopped" is not one of the 15 v0 event types.

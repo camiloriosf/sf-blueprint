@@ -1,0 +1,17 @@
+{
+  "id": "task 2",
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-1",
+  "title": "Write the billing record",
+  "instructions": "Add the record in the billing area.",
+  "scope": {
+    "schema_version": "0.1.0",
+    "include": ["src/billing/**"],
+    "mode": "exclusive_write"
+  },
+  "depends_on": [],
+  "state": "pending",
+  "attempt": 0,
+  "max_attempts": 3,
+  "review_ids": []
+}
