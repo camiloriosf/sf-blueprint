@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/update-report.schema.json",
+  "title": "Update report",
+  "description": "Report of one blueprint update on a factory branch. suite_before and suite_after use the manifest conformance.summary counts (passed, failed, skipped) plus the result report's interfaces array, exactly cli then http. Field rules for the manifest, the baseline, and the changes log are in docs/manifest-and-drift.md. The result report's summary and interfaces are in conformance/case-format.md section 8.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "from_version",
+    "to_version",
+    "branch",
+    "suite_before",
+    "suite_after",
+    "drift",
+    "applied",
+    "merged_around",
+    "not_updated",
+    "no_update_needed",
+    "manifest_changes",
+    "next_steps"
+  ],
+  "$defs": {
+    "module_name": {
+      "type": "string",
+      "enum": [
+        "core-and-interfaces",
+        "scheduler",
+        "spec-gate",
+        "review-lane",
+        "planner",
+        "telemetry",
+        "dashboard"
+      ],
+      "description": "v0 module id. The same seven ids as the manifest."
+    },
+    "suite_run": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One full suite. summary is the manifest conformance.summary shape. interfaces is the result report's interfaces array.",
+      "required": ["summary", "interfaces"],
+      "properties": {
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["passed", "failed", "skipped"],
+          "properties": {
+            "passed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "interfaces": {
+          "type": "array",
+          "description": "The two interfaces, in this order.",
+          "prefixItems": [
+            {
+              "const": "cli"
+            },
+            {
+              "const": "http"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "from_version": {
+      "$ref": "common.schema.json#/$defs/schema_version",
+      "description": "Top-level blueprint_version before this update."
+    },
+    "to_version": {
+      "$ref": "common.schema.json#/$defs/schema_version",
+      "description": "Target blueprint version. The branch is blueprint-update- plus this string."
+    },
+    "branch": {
+      "type": "string",
+      "pattern": "^blueprint-update-(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "Factory branch this update wrote. It is not merged by this report."
+    },
+    "suite_before": {
+      "$ref": "#/$defs/suite_run",
+      "description": "Full suite through both interfaces, recorded before any module file is changed."
+    },
+    "suite_after": {
+      "$ref": "#/$defs/suite_run",
+      "description": "Full suite through both interfaces on the tree this update leaves behind."
+    },
+    "drift": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Drift found before the update is applied. Logged entries and unlogged hash changes are separate arrays.",
+      "required": ["logged", "unlogged"],
+      "properties": {
+        "logged": {
+          "type": "array",
+          "description": "Changes-log entries dated after the UTC calendar date of baseline.recorded_at. One item per entry.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "module",
+              "heading",
+              "changed",
+              "why",
+              "files",
+              "compatible_with_contracts"
+            ],
+            "properties": {
+              "module": {
+                "$ref": "#/$defs/module_name"
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Heading text after the level-3 marker. Date, module id, and short title."
+              },
+              "changed": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Text of the Changed line."
+              },
+              "why": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Text of the Why line."
+              },
+              "files": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Text of the Files line, copied as written."
+              },
+              "compatible_with_contracts": {
+                "type": "string",
+                "enum": ["yes", "no", "unsure"]
+              }
+            }
+          }
+        },
+        "unlogged": {
+          "type": "array",
+          "description": "Modules whose recomputed hash differs from the baseline and whose changed paths are not all named by an in-range changes-log entry. One item per such module.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["module", "summary", "paths"],
+            "properties": {
+              "module": {
+                "$ref": "#/$defs/module_name"
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paths": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "description": "Relative paths whose hashes differ, or that were added or removed, and that no in-range entry names.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\\\/][^\\\\]*$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "applied": {
+      "type": "array",
+      "description": "Modules whose hash matched the baseline and whose update was applied directly.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["module", "summary"],
+        "properties": {
+          "module": {
+            "$ref": "#/$defs/module_name"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "merged_around": {
+      "type": "array",
+      "description": "Modules whose team change was kept and whose update combined cleanly around it, and whose cases passed afterwards.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["module", "team_change_refs", "summary"],
+        "properties": {
+          "module": {
+            "$ref": "#/$defs/module_name"
+          },
+          "team_change_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Heading texts of the changes-log entries that record the team change.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "not_updated": {
+      "type": "array",
+      "description": "Affected modules this update did not keep. Each item has a reason code, a reason, and a suggested manual step.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["module", "reason_code", "reason", "suggested_manual_step"],
+        "properties": {
+          "module": {
+            "$ref": "#/$defs/module_name"
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "conflict",
+              "cases_failed_before",
+              "cases_failed_after",
+              "contract_major",
+              "incompatible_by_log",
+              "manifest_missing_module"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "suggested_manual_step": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "no_update_needed": {
+      "type": "array",
+      "description": "Recorded modules the target version does not affect, including a module whose build_progress is skipped.",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/module_name"
+      }
+    },
+    "manifest_changes": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What this update wrote to the manifest. Hashes and per-module blueprint_version change only for modules that stayed updated. The top-level blueprint_version changes only when every affected module stayed updated.",
+      "required": [
+        "top_level_blueprint_version",
+        "top_level_set_to_target",
+        "contracts_version",
+        "contracts_version_changed",
+        "modules",
+        "history_appended",
+        "history_report",
+        "conformance_updated"
+      ],
+      "properties": {
+        "top_level_blueprint_version": {
+          "$ref": "common.schema.json#/$defs/schema_version",
+          "description": "manifest blueprint_version after this update."
+        },
+        "top_level_set_to_target": {
+          "type": "boolean",
+          "description": "True only when top_level_blueprint_version equals to_version."
+        },
+        "contracts_version": {
+          "$ref": "common.schema.json#/$defs/schema_version",
+          "description": "manifest contracts_version after this update."
+        },
+        "contracts_version_changed": {
+          "type": "boolean"
+        },
+        "modules": {
+          "type": "array",
+          "description": "One entry per module in manifest.modules after this update.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["module", "blueprint_version", "baseline_hash_updated"],
+            "properties": {
+              "module": {
+                "$ref": "#/$defs/module_name"
+              },
+              "blueprint_version": {
+                "$ref": "common.schema.json#/$defs/schema_version",
+                "description": "That module's blueprint_version after this update."
+              },
+              "baseline_hash_updated": {
+                "type": "boolean",
+                "description": "True when this update replaced baseline.modules for this module."
+              }
+            }
+          }
+        },
+        "history_appended": {
+          "type": "boolean"
+        },
+        "history_report": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^blueprint/reports/update-(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-to-(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-[0-9]{4}-[0-9]{2}-[0-9]{2}\\.md$",
+          "description": "history report path, relative to the factory root. The JSON report is the same base name with a .json suffix."
+        },
+        "conformance_updated": {
+          "type": "boolean",
+          "description": "True when manifest conformance was set from suite_after."
+        }
+      }
+    },
+    "next_steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}
