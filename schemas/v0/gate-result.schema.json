@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/gate-result.schema.json",
+  "title": "GateResult",
+  "description": "The gate decision for one task attempt. status is pass if and only if new_failures is empty. The if/then keywords below enforce both directions. Known-failure retirement across documents is described in docs/contracts.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "schema_version",
+    "task_id",
+    "attempt",
+    "status",
+    "checks",
+    "new_failures",
+    "known_failures_still_failing",
+    "known_failures_retired",
+    "decided_at"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pass", "fail"]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["test_id", "result"],
+        "properties": {
+          "test_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "result": {
+            "type": "string",
+            "enum": ["pass", "fail", "skip"]
+          }
+        }
+      }
+    },
+    "new_failures": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "Test ids that failed and were not known failures. May be empty. status is pass exactly when this array is empty."
+    },
+    "known_failures_still_failing": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "known_failures_retired": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "decided_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "pass"
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "new_failures": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "new_failures": {
+            "minItems": 1
+          }
+        },
+        "required": ["new_failures"]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "fail"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "new_failures": {
+            "maxItems": 0
+          }
+        },
+        "required": ["new_failures"]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "pass"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "fail"
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "new_failures": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

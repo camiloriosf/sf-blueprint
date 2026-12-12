@@ -1,0 +1,32 @@
+{
+  "id": "gate-2",
+  "schema_version": "0.1.0",
+  "task_id": "task-2",
+  "attempt": 1,
+  "status": "fail",
+  "checks": [
+    {
+      "test_id": "test-new",
+      "result": "fail"
+    },
+    {
+      "test_id": "test-old",
+      "result": "fail"
+    },
+    {
+      "test_id": "test-fixed",
+      "result": "pass"
+    },
+    {
+      "test_id": "test-other",
+      "result": "skip"
+    }
+  ],
+  "new_failures": ["test-new"],
+  "known_failures_still_failing": ["test-old"],
+  "known_failures_retired": ["test-fixed"],
+  "decided_at": "2026-12-12T18:40:00-03:00",
+  "extensions": {
+    "area": "billing"
+  }
+}

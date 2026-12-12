@@ -1,0 +1,32 @@
+{
+  "id": "task-2",
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-2",
+  "title": "Show the record in the report",
+  "instructions": "Update the report so the new billing record appears.",
+  "scope": {
+    "schema_version": "0.1.0",
+    "include": ["src/billing/records/**", "docs/**"],
+    "exclude": ["docs/archive/**"],
+    "resources": ["schema-migrations"],
+    "mode": "exclusive_write",
+    "extensions": {
+      "area": "billing"
+    }
+  },
+  "depends_on": ["task-1"],
+  "state": "done",
+  "attempt": 1,
+  "max_attempts": 5,
+  "gate_result_id": "gate-2",
+  "review_ids": ["review-1"],
+  "artifacts": {
+    "branch": "branch-2",
+    "change_ref": "change-2"
+  },
+  "started_at": "2026-12-12T18:10:00-03:00",
+  "finished_at": "2026-12-12T18:40:00-03:00",
+  "extensions": {
+    "lane": "report"
+  }
+}

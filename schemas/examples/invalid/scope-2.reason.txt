@@ -1,0 +1,1 @@
+Breaks the mode enum. "shared" is not "exclusive_write", the only v0 value.

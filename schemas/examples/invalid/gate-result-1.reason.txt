@@ -1,0 +1,1 @@
+Breaks the if/then rule that status "pass" requires new_failures to be empty (maxItems 0). status is "pass" and new_failures has one item.

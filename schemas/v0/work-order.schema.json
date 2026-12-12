@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/work-order.schema.json",
+  "title": "WorkOrder",
+  "description": "A unit of factory work. All v0 contracts share schema_version. Transitions, including the human-only merge, are described in docs/contracts.md and are not encoded here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "schema_version",
+    "title",
+    "goal",
+    "source",
+    "repo",
+    "plan",
+    "policies",
+    "known_failures",
+    "state",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["manual", "tracker"]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque source reference. Not an id."
+        }
+      }
+    },
+    "repo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "base_revision"],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque repository reference."
+        },
+        "base_revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque starting revision."
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "When mode is provided, tasks is required and holds at least one Task. When mode is planner, tasks may be omitted.",
+      "required": ["mode"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["provided", "planner"]
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "task.schema.json"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "provided"
+          }
+        },
+        "required": ["mode"]
+      },
+      "then": {
+        "required": ["tasks"],
+        "properties": {
+          "tasks": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "policies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_parallel", "review"],
+      "properties": {
+        "max_parallel": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "reviewers"],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": ["all_must_pass"]
+            },
+            "reviewers": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "common.schema.json#/$defs/reviewer"
+              }
+            }
+          }
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_cost": {
+              "$ref": "common.schema.json#/$defs/money"
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_wall_minutes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "known_failures": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "Test ids that are allowed to fail. May be empty. Entries are unique."
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "submitted",
+        "planned",
+        "running",
+        "interrupted",
+        "awaiting_merge",
+        "merged",
+        "blocked",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "updated_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}

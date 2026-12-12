@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/event.schema.json",
+  "title": "Event",
+  "description": "One fact in a work order's log. seq has no gaps inside a work order; that rule spans documents and is stated in docs/contracts.md. data is an open object. Events do not carry prompts, agent replies, secrets, or file contents.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "id",
+    "schema_version",
+    "work_order_id",
+    "type",
+    "at",
+    "actor",
+    "data"
+  ],
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Position in the work order log. Strictly increasing, starting at 1, with no gaps. This schema checks a single event, so it enforces only the minimum."
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "work_order_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "work_order.submitted",
+        "work_order.planned",
+        "run.started",
+        "run.interrupted",
+        "run.resumed",
+        "task.started",
+        "task.finished",
+        "gate.decided",
+        "known_failure.retired",
+        "review.recorded",
+        "merge.requested",
+        "merge.refused",
+        "merge.completed",
+        "budget.exceeded",
+        "cost.recorded"
+      ]
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "actor": {
+      "$ref": "common.schema.json#/$defs/actor"
+    },
+    "data": {
+      "type": "object",
+      "description": "Payload for this type. Open object: keys are not fixed here. Expected keys per type are listed in docs/contracts.md."
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/cost"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}

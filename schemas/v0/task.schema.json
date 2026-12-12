@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/task.schema.json",
+  "title": "Task",
+  "description": "One unit of work inside a work order. State names and the intended flow are described in docs/contracts.md. This schema checks the document shape, not transitions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "schema_version",
+    "work_order_id",
+    "title",
+    "instructions",
+    "scope",
+    "depends_on",
+    "state",
+    "attempt",
+    "max_attempts",
+    "review_ids"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "work_order_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instructions": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "$ref": "scope.schema.json"
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "Task ids this task waits for. May be empty. The schema does not check that those ids exist."
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "running",
+        "gate_failed",
+        "in_review",
+        "changes_requested",
+        "done",
+        "failed",
+        "skipped"
+      ]
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 3,
+      "description": "Ceiling on attempts. The documented default is 3. default does not fill a missing value; the field is required."
+    },
+    "gate_result_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "review_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "Review ids recorded for this task. May be empty."
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "branch": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque branch label."
+        },
+        "change_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque reference to the change."
+        }
+      }
+    },
+    "started_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "finished_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}

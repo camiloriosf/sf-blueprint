@@ -1,0 +1,17 @@
+{
+  "id": "gate-1",
+  "schema_version": "0.1.0",
+  "task_id": "task-1",
+  "attempt": 1,
+  "status": "pass",
+  "checks": [
+    {
+      "test_id": "test-current",
+      "result": "pass"
+    }
+  ],
+  "new_failures": [],
+  "known_failures_still_failing": [],
+  "known_failures_retired": [],
+  "decided_at": "2026-12-12T18:20:00Z"
+}
