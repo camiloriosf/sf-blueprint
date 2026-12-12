@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/manifest.schema.json",
+  "title": "Manifest",
+  "description": "Factory manifest: versions, options, modules, build progress, the last conformance result, and the drift baseline. conformance is optional and is absent until the first suite run, including during a build and on resume. Field rules are in docs/manifest-and-drift.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "blueprint_version",
+    "contracts_version",
+    "options",
+    "modules",
+    "baseline",
+    "history"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "blueprint_version": {
+      "$ref": "common.schema.json#/$defs/schema_version",
+      "description": "Factory blueprint version as major.minor.patch. Independent of contracts_version and of each module's blueprint_version."
+    },
+    "contracts_version": {
+      "$ref": "common.schema.json#/$defs/schema_version",
+      "description": "Contracts version the factory was built against. v0 documents carry 0.1.0. Not tied to blueprint_version."
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Answers from the setup interview. Every property is optional so a resumed or partial interview still validates. String values are opaque team labels and are not interpreted.",
+      "properties": {
+        "harness": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque team label."
+        },
+        "models": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Opaque team labels for the builder and the reviewers. Not interpreted.",
+          "properties": {
+            "builder": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "implementation_language": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque team label."
+        },
+        "runner_language": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque team label."
+        },
+        "repo_host": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque team label."
+        },
+        "tracker": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque team label."
+        },
+        "ci": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque team label."
+        },
+        "storage": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque team label."
+        },
+        "modules": {
+          "type": "array",
+          "description": "Module names selected for this factory.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "core-and-interfaces",
+              "scheduler",
+              "spec-gate",
+              "review-lane",
+              "planner",
+              "telemetry",
+              "dashboard"
+            ]
+          }
+        },
+        "policies": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Limits from the setup interview. Every property is optional.",
+          "properties": {
+            "max_parallel": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many tasks may run at the same time."
+            },
+            "reviewers": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many reviewers must take part. A count, not a list of reviewer records."
+            },
+            "review_mode": {
+              "type": "string",
+              "enum": ["all_must_pass"]
+            },
+            "max_attempts": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Ceiling on attempts for one task."
+            },
+            "budget": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Optional ceilings. Every property is optional. An empty object adds no ceilings.",
+              "properties": {
+                "max_cost": {
+                  "$ref": "common.schema.json#/$defs/money"
+                },
+                "max_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max_wall_minutes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "paths": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Where the factory lives, and which file holds the agent instructions. Both properties are optional.",
+          "properties": {
+            "factory_root": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque path label for the factory root."
+            },
+            "agent_instructions_file": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Path of the agent instructions file, relative to the factory root."
+            }
+          }
+        }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "description": "Modules this factory records. May be empty before the first module is listed. Each item carries its own blueprint_version so a partial update stays honest.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "required",
+          "origin",
+          "paths",
+          "build_progress",
+          "blueprint_version"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "core-and-interfaces",
+              "scheduler",
+              "spec-gate",
+              "review-lane",
+              "planner",
+              "telemetry",
+              "dashboard"
+            ],
+            "description": "v0 module id. core-and-interfaces, scheduler, spec-gate, and review-lane are the required modules. planner, telemetry, and dashboard are optional."
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether this module is required. The schema stores the boolean and does not cross-check it against name."
+          },
+          "origin": {
+            "type": "string",
+            "enum": ["built", "adopted"],
+            "description": "built: written by the build. adopted: taken from an existing factory."
+          },
+          "paths": {
+            "type": "array",
+            "description": "Globs for the files that belong to this module. May be empty when the module is skipped. Glob syntax is not checked beyond a non-empty string.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "build_progress": {
+            "type": "string",
+            "enum": ["planned", "building", "built", "passing", "skipped"],
+            "description": "How far this module is. A resume continues at the first module whose value is not passing."
+          },
+          "blueprint_version": {
+            "$ref": "common.schema.json#/$defs/schema_version",
+            "description": "Blueprint version this module actually reached. May differ from the top-level blueprint_version."
+          }
+        }
+      }
+    },
+    "conformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Last conformance suite result. Omit this object until the first suite run.",
+      "required": ["ran_at", "summary", "failing_cases", "interfaces"],
+      "properties": {
+        "ran_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["passed", "failed", "skipped"],
+          "properties": {
+            "passed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "failing_cases": {
+          "type": "array",
+          "description": "Case ids that failed. May be empty. Kebab-case. Uniqueness is not required.",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        },
+        "interfaces": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Interfaces the suite exercised.",
+          "items": {
+            "type": "string",
+            "enum": ["cli", "http"]
+          }
+        }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Drift baseline. Hashes follow the algorithm in docs/manifest-and-drift.md.",
+      "required": ["revision", "recorded_at", "modules"],
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque label for this baseline. Not interpreted."
+        },
+        "recorded_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "modules": {
+          "type": "object",
+          "description": "One entry per recorded module. Keys are module names. Names outside the v0 list are allowed. An empty object is allowed.",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["hash", "files"],
+            "properties": {
+              "hash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "Module hash. Lowercase SHA-256 hex."
+              },
+              "files": {
+                "type": "object",
+                "description": "File hashes that explain the module hash. Keys are paths relative to the factory root. An empty object means no file matched.",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[^\\\\/][^\\\\]*$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "history": {
+      "type": "array",
+      "description": "Build and update records, oldest first. May be empty before the first build is recorded.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["at", "action", "to_version", "report"],
+        "properties": {
+          "at": {
+            "$ref": "common.schema.json#/$defs/timestamp"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["build", "update"]
+          },
+          "from_version": {
+            "$ref": "common.schema.json#/$defs/schema_version",
+            "description": "Blueprint version before this action. Omitted on the first build."
+          },
+          "to_version": {
+            "$ref": "common.schema.json#/$defs/schema_version",
+            "description": "Blueprint version this action moved toward."
+          },
+          "report": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Path of the report, relative to the factory root. For example blueprint/reports/build-2026-12-12.md."
+          }
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Breaks the required list on the manifest. The required field "baseline" is missing.
