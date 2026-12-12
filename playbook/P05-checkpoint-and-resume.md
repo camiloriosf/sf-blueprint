@@ -8,6 +8,6 @@
   3. On resume, load the latest checkpoint and skip every step it marks finished.
   4. Run only the work the checkpoint does not already mark finished.
 - How the blueprint supports it: Module: scheduler. Contract: the scheduler contract (contracts version 0.1.0) resumes from the last checkpoint and does not rerun finished work. Case id: resume-without-rerun.
-- Evidence: none linked yet; source to be added by HQ Copy. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established by a linked public study. Limits: community practice; no public study linked yet.
+- Evidence: none linked yet. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established. Limits: community practice; no public study linked yet.
 - Date added: 2026-12-12
 - Last reviewed: 2026-12-12

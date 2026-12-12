@@ -8,6 +8,6 @@
   3. Record that the known failure was retired.
   4. Treat a later failure of that check as a new failure, with no return of the old allowance.
 - How the blueprint supports it: Module: spec gate. Contract: the known-failure contract (contracts version 0.1.0) removes a known failure from the work order when it starts passing, and records the retirement. Case id: known-failure-ratchet.
-- Evidence: none linked yet; source to be added by HQ Copy. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established by a linked public study. Limits: community practice; no public study linked yet.
+- Evidence: none linked yet. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established. Limits: community practice; no public study linked yet.
 - Date added: 2026-12-12
 - Last reviewed: 2026-12-12

@@ -8,6 +8,6 @@
   3. Start implementation only after the gate accepts them.
   4. When the goal changes, update the spec and pass the gate again before further implementation.
 - How the blueprint supports it: Module: spec gate. Contract: the spec-gate contract (contracts version 0.1.0) refuses implementation until the spec and its acceptance checks are present. Case id: no case yet.
-- Evidence: pending; primary source to be supplied by HQ Copy (non-blocking follow-up). Source title: none verified. Publisher: none verified. Date: none verified. Link: none. What it shows: the outline cites public reports on a large spec-driven storefront renderer rewrite with agents in late 2026, and no report is attached. Limits: no primary source verified yet.
+- Evidence: none linked yet. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established. Limits: no primary source verified yet.
 - Date added: 2026-12-12
 - Last reviewed: 2026-12-12

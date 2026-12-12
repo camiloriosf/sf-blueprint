@@ -8,6 +8,6 @@
   3. Run each shared conformance case through every required interface and compare the normalized results.
   4. Treat a major contract change as a conflict unless the migration notes give a mechanical step.
 - How the blueprint supports it: Module: contracts and conformance runner. Contract: contracts version 0.1.0, with one operation shared by the CLI and the HTTP API, and a parity check that fails the case when the normalized results differ. Case id: none.
-- Evidence: none linked yet; source to be added by HQ Copy. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established by a linked public study. Limits: community practice; no public study linked yet.
+- Evidence: none linked yet. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established. Limits: community practice; no public study linked yet.
 - Date added: 2026-12-12
 - Last reviewed: 2026-12-12

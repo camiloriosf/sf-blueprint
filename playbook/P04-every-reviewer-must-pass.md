@@ -8,6 +8,6 @@
   3. Treat a missing review as a failure.
   4. Accept the review only when every reviewer has passed.
 - How the blueprint supports it: Module: review lane. Contract: the review-lane contract (contracts version 0.1.0) accepts a review only when every reviewer passes, including at least one reviewer on a different model. Case id: all-must-pass-review.
-- Evidence: none linked yet; source to be added by HQ Copy. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established by a linked public study. Limits: community practice; no public study linked yet.
+- Evidence: none linked yet. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established. Limits: community practice; no public study linked yet.
 - Date added: 2026-12-12
 - Last reviewed: 2026-12-12

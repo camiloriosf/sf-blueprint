@@ -8,6 +8,6 @@
   3. Update a customized module only when the update applies cleanly and that module's cases pass afterwards.
   4. Otherwise put that module back as it was, and list it as a module that could not be updated.
 - How the blueprint supports it: Module: manifest and update prompt. Contract: the manifest and drift contract (contracts version 0.1.0) classifies drift per module from per-file SHA-256 hashes, and the update is kept only when it applies cleanly and the module's cases pass. Case id: none.
-- Evidence: none linked yet; source to be added by HQ Copy. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established by a linked public study. Limits: community practice; no public study linked yet.
+- Evidence: none linked yet. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established. Limits: community practice; no public study linked yet.
 - Date added: 2026-12-12
 - Last reviewed: 2026-12-12

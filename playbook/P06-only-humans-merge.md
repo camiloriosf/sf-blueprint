@@ -8,6 +8,6 @@
   3. Refuse the merge when the actor kind is agent or system.
   4. Do not allow an agent-run session to set its actor kind to human.
 - How the blueprint supports it: Module: core and interfaces. Contract: the merge contract (contracts version 0.1.0) checks actor.kind only, and refuses the actor kinds agent and system. Case id: human-only-merge.
-- Evidence: none linked yet; source to be added by HQ Copy. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established by a linked public study. Limits: community practice; no public study linked yet.
+- Evidence: none linked yet. Source title: none. Publisher: none. Date: none. Link: none. What it shows: not established. Limits: community practice; no public study linked yet.
 - Date added: 2026-12-12
 - Last reviewed: 2026-12-12
