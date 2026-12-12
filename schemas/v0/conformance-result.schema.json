@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/conformance-result.schema.json",
+  "title": "Conformance result",
+  "description": "The runner's report for one suite run. cases has one entry per case per interface. summary counts cases, not interface entries. Field rules are in conformance/case-format.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "blueprint_version",
+    "runner",
+    "started_at",
+    "finished_at",
+    "interfaces",
+    "cases",
+    "parity",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "blueprint_version": {
+      "$ref": "common.schema.json#/$defs/schema_version",
+      "description": "Blueprint version of the factory under test. Independent of schema_version."
+    },
+    "runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The runner that wrote this report. name is that runner's own label.",
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The runner's own version label. Not required to be a contracts version."
+        }
+      }
+    },
+    "started_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "finished_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "interfaces": {
+      "type": "array",
+      "description": "The two interfaces, in this order.",
+      "prefixItems": [
+        {
+          "const": "cli"
+        },
+        {
+          "const": "http"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "cases": {
+      "type": "array",
+      "description": "One entry per case per interface. A skipped case has a skip entry for each interface.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "interface", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Case id."
+          },
+          "interface": {
+            "type": "string",
+            "enum": ["cli", "http"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pass", "fail", "skip"]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why this entry has its status. Required when status is skip."
+          },
+          "failed_step": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based step number of the step that failed its expectation."
+          },
+          "expected": {
+            "description": "Expected JSON for the failed step, after normalization."
+          },
+          "actual": {
+            "description": "Actual JSON for the failed step, after normalization."
+          }
+        },
+        "if": {
+          "properties": {
+            "status": {
+              "const": "skip"
+            }
+          },
+          "required": ["status"]
+        },
+        "then": {
+          "required": ["reason"]
+        }
+      }
+    },
+    "parity": {
+      "type": "array",
+      "description": "One entry per case that ran. A skipped case has no entry.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case_id", "status"],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pass", "fail"]
+          },
+          "diff": {
+            "description": "How the two normalized recorded arrays differ. Any JSON value. The shape is the runner's."
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Counts of cases. A case is passed only when both interfaces pass and parity passes, skipped when both interfaces are skipped, and failed otherwise.",
+      "required": ["passed", "failed", "skipped"],
+      "properties": {
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}

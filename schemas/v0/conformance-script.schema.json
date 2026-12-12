@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/conformance-script.schema.json",
+  "title": "Conformance script",
+  "description": "The script object passed to conformance.load_script. Tasks are matched by title because task ids are generated. Attempts are numbered from 1 in array order. The script has no stop fields. Field rules are in conformance/case-format.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tasks"],
+  "properties": {
+    "tasks": {
+      "type": "array",
+      "description": "Scripted outcomes, one entry per task title. Titles are unique within the script. That uniqueness is a runner rule and is not enforced by this schema.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "attempts"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Task title. The factory matches this string to a task title."
+          },
+          "attempts": {
+            "type": "array",
+            "minItems": 1,
+            "description": "One entry per attempt, attempt 1 first. A later attempt than the last entry repeats the last entry.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["changed_paths", "tests", "duration_ticks"],
+              "properties": {
+                "changed_paths": {
+                  "type": "array",
+                  "description": "Paths the harness adapter reports as changed for this attempt.",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "tests": {
+                  "type": "object",
+                  "description": "Test results for this attempt. Property names are test ids. Each value is pass or fail.",
+                  "propertyNames": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "enum": ["pass", "fail"]
+                  }
+                },
+                "duration_ticks": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Logical time for this attempt. Zero is allowed. It is not a wall-clock reading."
+                },
+                "reviews": {
+                  "type": "array",
+                  "description": "Scripted reviewer verdicts for this attempt. Omit, or use an empty array, when this attempt has no scripted verdicts.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["reviewer_id", "verdict", "findings"],
+                    "properties": {
+                      "reviewer_id": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      },
+                      "verdict": {
+                        "type": "string",
+                        "enum": ["pass", "fail"]
+                      },
+                      "findings": {
+                        "type": "array",
+                        "description": "Review findings. The same shape as a Review finding. May be empty.",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["severity", "message"],
+                          "properties": {
+                            "severity": {
+                              "type": "string",
+                              "enum": ["blocker", "major", "minor", "info"]
+                            },
+                            "message": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "location": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Opaque location of the finding."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
