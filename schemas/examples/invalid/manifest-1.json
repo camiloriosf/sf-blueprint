@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.1.0",
+  "blueprint_version": "0.1.0",
+  "contracts_version": "0.1.0",
+  "options": {},
+  "modules": [
+    {
+      "name": "scheduler",
+      "required": true,
+      "origin": "built",
+      "paths": ["modules/scheduler/**"],
+      "build_progress": "passing",
+      "blueprint_version": "0.1.0"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-12T20:00:00Z",
+      "action": "build",
+      "to_version": "0.1.0",
+      "report": "blueprint/reports/build-2026-12-12.md"
+    }
+  ]
+}

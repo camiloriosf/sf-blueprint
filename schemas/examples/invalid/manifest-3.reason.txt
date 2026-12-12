@@ -1,0 +1,1 @@
+Breaks the pattern ^[0-9a-f]{64}$ on baseline.modules.scheduler.hash. The value has 63 hex characters, not 64.
