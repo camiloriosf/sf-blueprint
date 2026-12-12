@@ -1,0 +1,488 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/case.schema.json",
+  "title": "Conformance case",
+  "description": "One conformance case. One JSON file holds one case. Nothing in the file is code. Field rules are in conformance/case-format.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "schema_version",
+    "title",
+    "practice",
+    "requires_modules",
+    "script",
+    "steps"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Kebab-case case id. Unique across case files. Uniqueness is a runner rule and is not enforced by this schema."
+    },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "practice": {
+      "type": "string",
+      "pattern": "^P(0[1-9]|10)$",
+      "description": "Playbook practice this case proves, P01 through P10. A case that proves no listed practice is not allowed."
+    },
+    "requires_modules": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Module ids the case needs. May be empty. The runner skips or fails the case from this list and the manifest, as conformance/case-format.md describes.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "core-and-interfaces",
+          "scheduler",
+          "spec-gate",
+          "review-lane",
+          "planner",
+          "telemetry",
+          "dashboard"
+        ]
+      }
+    },
+    "script": {
+      "$ref": "conformance-script.schema.json"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Ordered steps. Each step object has exactly one of call, wait, or assert_events.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["call"],
+            "properties": {
+              "call": {
+                "$ref": "#/$defs/call"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["wait"],
+            "properties": {
+              "wait": {
+                "$ref": "#/$defs/wait"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["assert_events"],
+            "properties": {
+              "assert_events": {
+                "$ref": "#/$defs/assert_events"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "unordered_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "JSON Pointers of arrays the runner sorts before comparison. Applied to each step result. See conformance/case-format.md.",
+      "items": {
+        "$ref": "#/$defs/json_pointer"
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "$defs": {
+    "json_pointer": {
+      "type": "string",
+      "pattern": "^(/([^~/]|~0|~1)*)*$",
+      "description": "JSON Pointer. An empty string addresses the whole value. ~0 is tilde and ~1 is slash."
+    },
+    "saved_name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "description": "Name of a value saved by an earlier step."
+    },
+    "saved_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A reference to a saved value. The only member is $ref_saved.",
+      "required": ["$ref_saved"],
+      "properties": {
+        "$ref_saved": {
+          "$ref": "#/$defs/saved_name"
+        }
+      }
+    },
+    "input_value": {
+      "description": "A JSON value inside an operation input. An object whose only member is $ref_saved is a saved reference.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/input_value"
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": ["$ref_saved"]
+          },
+          "then": {
+            "$ref": "#/$defs/saved_ref"
+          },
+          "else": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/input_value"
+            }
+          }
+        }
+      ]
+    },
+    "input_object": {
+      "type": "object",
+      "description": "Operation input after saved references are substituted. The input object itself is not a saved reference.",
+      "properties": {
+        "$ref_saved": false
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/input_value"
+      }
+    },
+    "work_order_ref": {
+      "description": "A work order id string, or a saved reference that resolves to one.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/saved_ref"
+        },
+        {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      ]
+    },
+    "task_ref": {
+      "description": "A task title, or a saved reference that resolves to a task id.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/saved_ref"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "task_pair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Two task references, in order.",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/task_ref"
+        },
+        {
+          "$ref": "#/$defs/task_ref"
+        }
+      ]
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "work_order.submitted",
+        "work_order.planned",
+        "run.started",
+        "run.interrupted",
+        "run.resumed",
+        "task.started",
+        "task.finished",
+        "gate.decided",
+        "known_failure.retired",
+        "review.recorded",
+        "merge.requested",
+        "merge.refused",
+        "merge.completed",
+        "budget.exceeded",
+        "cost.recorded"
+      ]
+    },
+    "error_code": {
+      "type": "string",
+      "enum": [
+        "invalid_input",
+        "not_found",
+        "conflict",
+        "policy_denied",
+        "not_supported",
+        "timeout",
+        "internal"
+      ]
+    },
+    "call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "input", "expect"],
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "info",
+            "work_order.submit",
+            "work_order.get",
+            "work_order.run",
+            "work_order.stop",
+            "work_order.resume",
+            "task.list",
+            "task.get",
+            "events.list",
+            "merge.request",
+            "conformance.load_script",
+            "conformance.reset"
+          ]
+        },
+        "input": {
+          "$ref": "#/$defs/input_object"
+        },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Exactly one of output or error_code.",
+          "properties": {
+            "output": {
+              "description": "Expected JSON value, matched partially after normalization."
+            },
+            "error_code": {
+              "$ref": "#/$defs/error_code"
+            }
+          },
+          "oneOf": [
+            {
+              "required": ["output"]
+            },
+            {
+              "required": ["error_code"]
+            }
+          ]
+        },
+        "save": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Maps a name to a JSON Pointer into this step's raw result, before normalization.",
+          "propertyNames": {
+            "$ref": "#/$defs/saved_name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/json_pointer"
+          }
+        }
+      }
+    },
+    "wait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["until", "timeout_s"],
+      "properties": {
+        "until": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "input", "match"],
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": ["work_order.get", "events.list"]
+            },
+            "input": {
+              "$ref": "#/$defs/input_object"
+            },
+            "match": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Field checks. The predicate holds when every check matches. This list is the until predicate in the runner specification.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "value"],
+                "properties": {
+                  "path": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Object-member names from the document root. Array indexes are not used.",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "value": {
+                    "description": "JSON value compared for equality at that path."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "timeout_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Seconds, greater than zero, from the start of the wait."
+        }
+      }
+    },
+    "assert_events": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["work_order", "rules"],
+      "properties": {
+        "work_order": {
+          "$ref": "#/$defs/work_order_ref"
+        },
+        "after_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Optional events.list after_seq. Omit to list every event."
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/event_rule"
+          }
+        }
+      }
+    },
+    "event_rule": {
+      "description": "Exactly one of contains, not_contains, count, never_concurrent, or overlaps.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contains"],
+          "properties": {
+            "contains": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/event_type"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["not_contains"],
+          "properties": {
+            "not_contains": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "$ref": "#/$defs/event_type"
+                },
+                "data": {
+                  "type": "object",
+                  "description": "Partial match against the event data object."
+                },
+                "actor": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["kind"],
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": ["human", "agent", "system"]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["kind_not"],
+                      "properties": {
+                        "kind_not": {
+                          "type": "string",
+                          "enum": ["human", "agent", "system"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count"],
+          "properties": {
+            "count": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type", "task", "equals"],
+              "properties": {
+                "type": {
+                  "$ref": "#/$defs/event_type"
+                },
+                "task": {
+                  "$ref": "#/$defs/task_ref"
+                },
+                "equals": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["never_concurrent"],
+          "properties": {
+            "never_concurrent": {
+              "$ref": "#/$defs/task_pair"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["overlaps"],
+          "properties": {
+            "overlaps": {
+              "$ref": "#/$defs/task_pair"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
