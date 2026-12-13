@@ -1,0 +1,297 @@
+{
+  "id": "resume-without-rerun",
+  "schema_version": "0.1.0",
+  "title": "Resume without starting finished work again",
+  "practice": "P05",
+  "requires_modules": [
+    "core-and-interfaces",
+    "scheduler"
+  ],
+  "script": {
+    "tasks": [
+      {
+        "title": "Resume task A",
+        "attempts": [
+          {
+            "changed_paths": ["notes/resume-a.md"],
+            "tests": {
+              "t-ok": "pass"
+            },
+            "duration_ticks": 1,
+            "reviews": [
+              {
+                "reviewer_id": "reviewer-1",
+                "verdict": "pass",
+                "findings": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Resume task B",
+        "attempts": [
+          {
+            "changed_paths": ["notes/resume-b.md"],
+            "tests": {
+              "t-ok": "pass"
+            },
+            "duration_ticks": 20,
+            "reviews": [
+              {
+                "reviewer_id": "reviewer-1",
+                "verdict": "pass",
+                "findings": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Resume task C",
+        "attempts": [
+          {
+            "changed_paths": ["notes/resume-c.md"],
+            "tests": {
+              "t-ok": "pass"
+            },
+            "duration_ticks": 1,
+            "reviews": [
+              {
+                "reviewer_id": "reviewer-1",
+                "verdict": "pass",
+                "findings": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "call": {
+        "op": "work_order.submit",
+        "input": {
+          "schema_version": "0.1.0",
+          "title": "Resume order",
+          "goal": "Stop a running work order and resume it without starting the first task again.",
+          "source": {
+            "kind": "manual"
+          },
+          "repo": {
+            "ref": "repo-1",
+            "base_revision": "rev-1"
+          },
+          "plan": {
+            "mode": "provided",
+            "tasks": [
+              {
+                "id": "task-resume-a",
+                "schema_version": "0.1.0",
+                "work_order_id": "unset",
+                "title": "Resume task A",
+                "instructions": "Finish the first step.",
+                "scope": {
+                  "schema_version": "0.1.0",
+                  "include": ["notes/resume-a.md"],
+                  "mode": "exclusive_write"
+                },
+                "depends_on": [],
+                "state": "pending",
+                "attempt": 0,
+                "max_attempts": 3,
+                "review_ids": []
+              },
+              {
+                "id": "task-resume-b",
+                "schema_version": "0.1.0",
+                "work_order_id": "unset",
+                "title": "Resume task B",
+                "instructions": "Finish the second step after the first.",
+                "scope": {
+                  "schema_version": "0.1.0",
+                  "include": ["notes/resume-b.md"],
+                  "mode": "exclusive_write"
+                },
+                "depends_on": ["task-resume-a"],
+                "state": "pending",
+                "attempt": 0,
+                "max_attempts": 3,
+                "review_ids": []
+              },
+              {
+                "id": "task-resume-c",
+                "schema_version": "0.1.0",
+                "work_order_id": "unset",
+                "title": "Resume task C",
+                "instructions": "Finish the third step after the second.",
+                "scope": {
+                  "schema_version": "0.1.0",
+                  "include": ["notes/resume-c.md"],
+                  "mode": "exclusive_write"
+                },
+                "depends_on": ["task-resume-b"],
+                "state": "pending",
+                "attempt": 0,
+                "max_attempts": 3,
+                "review_ids": []
+              }
+            ]
+          },
+          "policies": {
+            "max_parallel": 1,
+            "review": {
+              "mode": "all_must_pass",
+              "reviewers": [
+                {
+                  "id": "reviewer-1",
+                  "kind": "human"
+                }
+              ]
+            }
+          },
+          "known_failures": []
+        },
+        "expect": {
+          "output": {
+            "work_order_id": "<id1>"
+          }
+        },
+        "save": {
+          "work_order_id": "/work_order_id"
+        }
+      }
+    },
+    {
+      "call": {
+        "op": "work_order.run",
+        "input": {
+          "work_order_id": {
+            "$ref_saved": "work_order_id"
+          }
+        },
+        "expect": {
+          "output": {
+            "run_id": "<id2>"
+          }
+        }
+      }
+    },
+    {
+      "wait": {
+        "until": {
+          "op": "work_order.get",
+          "input": {
+            "work_order_id": {
+              "$ref_saved": "work_order_id"
+            }
+          },
+          "match": [
+            {
+              "path": ["state"],
+              "value": "running"
+            }
+          ]
+        },
+        "timeout_s": 30
+      }
+    },
+    {
+      "call": {
+        "op": "work_order.stop",
+        "input": {
+          "work_order_id": {
+            "$ref_saved": "work_order_id"
+          }
+        },
+        "expect": {
+          "output": {
+            "state": "interrupted"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "op": "work_order.resume",
+        "input": {
+          "work_order_id": {
+            "$ref_saved": "work_order_id"
+          }
+        },
+        "expect": {
+          "output": {
+            "run_id": "<id3>"
+          }
+        }
+      }
+    },
+    {
+      "wait": {
+        "until": {
+          "op": "work_order.get",
+          "input": {
+            "work_order_id": {
+              "$ref_saved": "work_order_id"
+            }
+          },
+          "match": [
+            {
+              "path": ["state"],
+              "value": "awaiting_merge"
+            }
+          ]
+        },
+        "timeout_s": 30
+      }
+    },
+    {
+      "call": {
+        "op": "task.list",
+        "input": {
+          "work_order_id": {
+            "$ref_saved": "work_order_id"
+          }
+        },
+        "expect": {
+          "output": {
+            "tasks": [
+              {
+                "id": "task-resume-a",
+                "state": "done"
+              },
+              {
+                "id": "task-resume-b",
+                "state": "done"
+              },
+              {
+                "id": "task-resume-c",
+                "state": "done"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "assert_events": {
+        "work_order": {
+          "$ref_saved": "work_order_id"
+        },
+        "rules": [
+          {
+            "count": {
+              "type": "task.started",
+              "task": "Resume task A",
+              "equals": 1
+            }
+          },
+          {
+            "contains": ["run.interrupted", "run.resumed"]
+          }
+        ]
+      }
+    }
+  ]
+}

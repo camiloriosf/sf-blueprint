@@ -1,0 +1,296 @@
+{
+  "id": "human-only-merge",
+  "schema_version": "0.1.0",
+  "title": "Merge only for a human and only from awaiting merge",
+  "practice": "P06",
+  "requires_modules": [
+    "core-and-interfaces",
+    "scheduler"
+  ],
+  "script": {
+    "tasks": [
+      {
+        "title": "Merge task X",
+        "attempts": [
+          {
+            "changed_paths": ["notes/merge-x.md"],
+            "tests": {
+              "t-ok": "pass"
+            },
+            "duration_ticks": 1,
+            "reviews": [
+              {
+                "reviewer_id": "reviewer-1",
+                "verdict": "pass",
+                "findings": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Merge task Y",
+        "attempts": [
+          {
+            "changed_paths": ["notes/merge-y.md"],
+            "tests": {
+              "t-ok": "pass"
+            },
+            "duration_ticks": 1,
+            "reviews": [
+              {
+                "reviewer_id": "reviewer-1",
+                "verdict": "pass",
+                "findings": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "call": {
+        "op": "work_order.submit",
+        "input": {
+          "schema_version": "0.1.0",
+          "title": "Merge order X",
+          "goal": "Reach awaiting merge, refuse an agent, and complete a human merge.",
+          "source": {
+            "kind": "manual"
+          },
+          "repo": {
+            "ref": "repo-1",
+            "base_revision": "rev-1"
+          },
+          "plan": {
+            "mode": "provided",
+            "tasks": [
+              {
+                "id": "task-merge-x",
+                "schema_version": "0.1.0",
+                "work_order_id": "unset",
+                "title": "Merge task X",
+                "instructions": "Finish the change that will be merged.",
+                "scope": {
+                  "schema_version": "0.1.0",
+                  "include": ["notes/merge-x.md"],
+                  "mode": "exclusive_write"
+                },
+                "depends_on": [],
+                "state": "pending",
+                "attempt": 0,
+                "max_attempts": 3,
+                "review_ids": []
+              }
+            ]
+          },
+          "policies": {
+            "max_parallel": 1,
+            "review": {
+              "mode": "all_must_pass",
+              "reviewers": [
+                {
+                  "id": "reviewer-1",
+                  "kind": "human"
+                }
+              ]
+            }
+          },
+          "known_failures": []
+        },
+        "expect": {
+          "output": {
+            "work_order_id": "<id1>"
+          }
+        },
+        "save": {
+          "wo_x": "/work_order_id"
+        }
+      }
+    },
+    {
+      "call": {
+        "op": "work_order.run",
+        "input": {
+          "work_order_id": {
+            "$ref_saved": "wo_x"
+          }
+        },
+        "expect": {
+          "output": {
+            "run_id": "<id2>"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "op": "work_order.submit",
+        "input": {
+          "schema_version": "0.1.0",
+          "title": "Merge order Y",
+          "goal": "Stay submitted so a human merge request conflicts.",
+          "source": {
+            "kind": "manual"
+          },
+          "repo": {
+            "ref": "repo-1",
+            "base_revision": "rev-1"
+          },
+          "plan": {
+            "mode": "provided",
+            "tasks": [
+              {
+                "id": "task-merge-y",
+                "schema_version": "0.1.0",
+                "work_order_id": "unset",
+                "title": "Merge task Y",
+                "instructions": "Leave this change unrun.",
+                "scope": {
+                  "schema_version": "0.1.0",
+                  "include": ["notes/merge-y.md"],
+                  "mode": "exclusive_write"
+                },
+                "depends_on": [],
+                "state": "pending",
+                "attempt": 0,
+                "max_attempts": 3,
+                "review_ids": []
+              }
+            ]
+          },
+          "policies": {
+            "max_parallel": 1,
+            "review": {
+              "mode": "all_must_pass",
+              "reviewers": [
+                {
+                  "id": "reviewer-1",
+                  "kind": "human"
+                }
+              ]
+            }
+          },
+          "known_failures": []
+        },
+        "expect": {
+          "output": {
+            "work_order_id": "<id3>"
+          }
+        },
+        "save": {
+          "wo_y": "/work_order_id"
+        }
+      }
+    },
+    {
+      "wait": {
+        "until": {
+          "op": "work_order.get",
+          "input": {
+            "work_order_id": {
+              "$ref_saved": "wo_x"
+            }
+          },
+          "match": [
+            {
+              "path": ["state"],
+              "value": "awaiting_merge"
+            }
+          ]
+        },
+        "timeout_s": 30
+      }
+    },
+    {
+      "call": {
+        "op": "merge.request",
+        "input": {
+          "work_order_id": {
+            "$ref_saved": "wo_x"
+          },
+          "actor": {
+            "kind": "agent",
+            "id": "actor-agent"
+          }
+        },
+        "expect": {
+          "error_code": "policy_denied"
+        }
+      }
+    },
+    {
+      "call": {
+        "op": "work_order.get",
+        "input": {
+          "work_order_id": {
+            "$ref_saved": "wo_x"
+          }
+        },
+        "expect": {
+          "output": {
+            "state": "awaiting_merge"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "op": "merge.request",
+        "input": {
+          "work_order_id": {
+            "$ref_saved": "wo_y"
+          },
+          "actor": {
+            "kind": "human",
+            "id": "actor-human"
+          }
+        },
+        "expect": {
+          "error_code": "conflict"
+        }
+      }
+    },
+    {
+      "call": {
+        "op": "merge.request",
+        "input": {
+          "work_order_id": {
+            "$ref_saved": "wo_x"
+          },
+          "actor": {
+            "kind": "human",
+            "id": "actor-human"
+          }
+        },
+        "expect": {
+          "output": {
+            "state": "merged"
+          }
+        }
+      }
+    },
+    {
+      "assert_events": {
+        "work_order": {
+          "$ref_saved": "wo_x"
+        },
+        "rules": [
+          {
+            "contains": ["merge.refused", "merge.completed"]
+          },
+          {
+            "not_contains": {
+              "type": "merge.completed",
+              "actor": {
+                "kind_not": "human"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
