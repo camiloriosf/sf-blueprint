@@ -25,8 +25,6 @@ Seven modules. The id is the manifest module name. The first four are required. 
 | `telemetry` | [telemetry.md](telemetry.md) | optional | `core-and-interfaces` |
 | `dashboard` | [dashboard.md](dashboard.md) | optional | `core-and-interfaces` |
 
-The guides for `review-lane`, `planner`, `telemetry`, and `dashboard` are part of the map and are not in this change.
-
 Case `requires_modules` is the runner's list, and it can be shorter than `depends on`:
 
 | Case id | `requires_modules` |
