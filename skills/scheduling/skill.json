@@ -1,0 +1,49 @@
+{
+  "schema_version": "0.1.0",
+  "id": "scheduling",
+  "version": "1.0.0",
+  "required": true,
+  "intent": "Order work so overlapping scopes run one after another.",
+  "reads": [
+    {
+      "contract": "Manifest",
+      "path": "blueprint/manifest.json"
+    },
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    },
+    {
+      "contract": "Scope",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    },
+    {
+      "contract": "Event",
+      "path": "blueprint/work-orders/{work_order_id}/events.jsonl"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    },
+    {
+      "contract": "Event",
+      "path": "blueprint/work-orders/{work_order_id}/events.jsonl"
+    },
+    {
+      "contract": "RunReport",
+      "path": "blueprint/work-orders/{work_order_id}/run-report.json"
+    }
+  ],
+  "relies_on_gates": ["human-only-merge"],
+  "caps_required": true
+}

@@ -9,8 +9,8 @@ Copy [skills/_template/](_template/) when adding a skill. The template is not a 
 | `router` | required | Choose which skill handles a piece of work. | available |
 | `spec-writing` | required | Write the spec and its acceptance checks before implementation. | available |
 | `spec-gate` | required | Gate work on the spec and keep known failures from growing. | available |
-| `work-orders` | required | Keep work-order state in repo files on the work branch. | planned |
-| `scheduling` | required | Order work so overlapping scopes run one after another. | planned |
+| `work-orders` | required | Keep work-order state in repo files on the work branch. | available |
+| `scheduling` | required | Order work so overlapping scopes run one after another. | available |
 | `review-lane` | required | Record reviews and require every reviewer to pass. | planned |
 | `fix-loop` | required | Retry a failed task within the attempt cap. | planned |
 | `evidence-readiness-audit` | required | Open one draft PR that reports whether evidence is ready. | planned |

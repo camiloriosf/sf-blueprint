@@ -1,0 +1,13 @@
+{
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-1",
+  "actuals": {
+    "wall_minutes": 12,
+    "tokens": 4000,
+    "cost": {
+      "amount": 0.4,
+      "currency": "USD"
+    }
+  },
+  "outcome": "completed"
+}
