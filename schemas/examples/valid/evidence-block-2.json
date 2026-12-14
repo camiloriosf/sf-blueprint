@@ -1,0 +1,43 @@
+{
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-1",
+  "task_id": "task-2",
+  "summary": "The open count ignores archived rows so the total matches the list.",
+  "criteria": [
+    {
+      "id": "ac-count",
+      "text": "The open count excludes archived rows.",
+      "result": "pass",
+      "proof": [
+        "blueprint/work-orders/wo-1/evidence/task-2/test-output.md"
+      ]
+    },
+    {
+      "id": "ac-wording",
+      "text": "The archive note wording was not part of this change.",
+      "result": "not_verified",
+      "proof": []
+    }
+  ],
+  "tests": {
+    "passed": 3,
+    "failed": 1,
+    "new_failures": [],
+    "known_failures_still_failing": ["test-old"]
+  },
+  "evals": [
+    "blueprint/work-orders/wo-1/evidence/task-2/eval-summary.md"
+  ],
+  "risks": [],
+  "not_verified": [
+    "The archive note wording."
+  ],
+  "ladder": {
+    "level": "test_output",
+    "why_not_higher": "The change has no visible surface. No traces or logs were produced. Test output is the highest level available.",
+    "readiness_fix": "blueprint/work-orders/wo-1/evidence/task-2/readiness-fix.md"
+  },
+  "extensions": {
+    "team": "team-default"
+  }
+}

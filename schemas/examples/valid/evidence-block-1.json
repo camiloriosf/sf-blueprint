@@ -1,0 +1,40 @@
+{
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-1",
+  "task_id": "task-1",
+  "summary": "The list shows a status label so a reader can see which items are done.",
+  "criteria": [
+    {
+      "id": "ac-label",
+      "text": "The status label is visible on the list.",
+      "result": "pass",
+      "proof": [
+        "blueprint/work-orders/wo-1/evidence/task-1/after-list.md"
+      ]
+    }
+  ],
+  "visual": {
+    "before": [
+      "blueprint/work-orders/wo-1/evidence/task-1/before-list.md"
+    ],
+    "after": [
+      "blueprint/work-orders/wo-1/evidence/task-1/after-list.md"
+    ]
+  },
+  "tests": {
+    "passed": 4,
+    "failed": 0,
+    "new_failures": [],
+    "known_failures_still_failing": []
+  },
+  "risks": [
+    "The label is easy to miss on a narrow layout."
+  ],
+  "not_verified": [
+    "Keyboard order of the list was not checked."
+  ],
+  "ladder": {
+    "level": "screenshots",
+    "why_not_higher": "The change is a static list label, not an end-to-end flow, so the ladder stops at screenshots."
+  }
+}

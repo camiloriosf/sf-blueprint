@@ -1,0 +1,1 @@
+Breaks the if/then rule that a criterion with result "pass" has proof with at least one item (minItems 1). result is "pass" and proof is empty.
