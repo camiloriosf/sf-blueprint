@@ -2,26 +2,27 @@
   "schema_version": "0.1.0",
   "blueprint_version": "0.1.0",
   "contracts_version": "0.1.0",
+  "pack_version": "1.0.0",
+  "pointer": "blueprint/pointer.json",
   "options": {},
-  "modules": [
+  "skills": [
     {
-      "name": "scheduler",
+      "id": "example-skill",
+      "version": "1.0.0",
+      "layer": "org",
       "required": true,
-      "origin": "built",
-      "paths": ["modules/scheduler/**"],
-      "build_progress": "passing",
-      "blueprint_version": "0.1.0"
+      "paths": ["blueprint/skills/example-skill/**"]
     }
   ],
   "baseline": {
     "revision": "rev-1",
     "recorded_at": "2026-12-12T20:00:00Z",
-    "modules": {
-      "scheduler": {
-        "hash": "0be9ba4df9f80d1f870f1828fb899c555ecdd214ea4264ca7f5c4d8207fc347",
+    "skills": {
+      "example-skill": {
+        "hash": "44a6e46e0c3770773cb7bf6f4734c863744a3f4de3996f7d99c04c9ea3f8ca2",
         "files": {
-          "modules/scheduler/a.txt": "e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee",
-          "modules/scheduler/b.txt": "ae9a6306a205417afddd14316cc1d0d5e04a98f1be10865dce643925ee070ce2"
+          "blueprint/skills/example-skill/a.txt": "e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee",
+          "blueprint/skills/example-skill/b.txt": "ae9a6306a205417afddd14316cc1d0d5e04a98f1be10865dce643925ee070ce2"
         }
       }
     }

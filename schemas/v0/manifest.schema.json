@@ -2,15 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schemas/v0/manifest.schema.json",
   "title": "Manifest",
-  "description": "Factory manifest: versions, options, modules, build progress, the last conformance result, and the drift baseline. conformance is optional and is absent until the first suite run, including during a build and on resume. Field rules are in docs/manifest-and-drift.md.",
+  "description": "Skill-pack manifest: versions, the pack pin, the pointer path, setup options, installed skills, the last conformance result, and the drift baseline. conformance is optional and is absent until the first suite run. Field rules are in docs/manifest-and-drift.md.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
     "blueprint_version",
     "contracts_version",
+    "pack_version",
+    "pointer",
     "options",
-    "modules",
+    "skills",
     "baseline",
     "history"
   ],
@@ -20,26 +22,37 @@
     },
     "blueprint_version": {
       "$ref": "common.schema.json#/$defs/schema_version",
-      "description": "Factory blueprint version as major.minor.patch. Independent of contracts_version and of each module's blueprint_version."
+      "description": "Blueprint version as major.minor.patch. Independent of contracts_version, of pack_version, and of each skill's version. Moves to an update's target only when every affected skill was updated."
     },
     "contracts_version": {
       "$ref": "common.schema.json#/$defs/schema_version",
-      "description": "Contracts version the factory was built against. v0 documents carry 0.1.0. Not tied to blueprint_version."
+      "description": "Contracts version this install was built against. v0 documents carry 0.1.0. Independent of blueprint_version and of pack_version."
+    },
+    "pack_version": {
+      "$ref": "common.schema.json#/$defs/schema_version",
+      "description": "Pinned pack release as major.minor.patch. Independent of schema_version, of contracts_version, and of blueprint_version. The pointer file carries the same kind of pin. This schema does not require the two strings to match."
+    },
+    "pointer": {
+      "type": "string",
+      "minLength": 1,
+      "default": "blueprint/pointer.json",
+      "pattern": "^[^\\\\]+$",
+      "description": "Path of the pointer file, relative to the factory root. Forward slashes. No backslash. The documented default is blueprint/pointer.json. default does not fill a missing value; the field is required."
     },
     "options": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Answers from the setup interview. Every property is optional so a resumed or partial interview still validates. String values are opaque team labels and are not interpreted.",
+      "description": "Answers from the setup interview. Every property is optional so a resumed or partial interview still validates. String values are opaque labels and are not interpreted.",
       "properties": {
         "harness": {
           "type": "string",
           "minLength": 1,
-          "description": "Opaque team label."
+          "description": "Opaque label."
         },
         "models": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Opaque team labels for the builder and the reviewers. Not interpreted.",
+          "description": "Opaque labels for the builder and the reviewers. Not interpreted.",
           "properties": {
             "builder": {
               "type": "string",
@@ -54,56 +67,61 @@
             }
           }
         },
-        "implementation_language": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Opaque team label."
-        },
-        "runner_language": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Opaque team label."
-        },
         "repo_host": {
           "type": "string",
           "minLength": 1,
-          "description": "Opaque team label."
+          "description": "Opaque label."
         },
         "tracker": {
           "type": "string",
           "minLength": 1,
-          "description": "Opaque team label."
+          "description": "Opaque label."
         },
         "ci": {
           "type": "string",
           "minLength": 1,
-          "description": "Opaque team label."
+          "description": "Opaque label."
         },
-        "storage": {
+        "org_repo": {
           "type": "string",
           "minLength": 1,
-          "description": "Opaque team label."
+          "description": "Opaque reference to the org skills repo. Not an id. The schema does not interpret it."
         },
-        "modules": {
+        "team": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque team label. Not interpreted."
+        },
+        "run_modes": {
           "type": "array",
-          "description": "Module names selected for this factory.",
+          "uniqueItems": true,
+          "description": "Run modes selected for this install. Each item is local or cloud.",
           "items": {
             "type": "string",
-            "enum": [
-              "core-and-interfaces",
-              "scheduler",
-              "spec-gate",
-              "review-lane",
-              "planner",
-              "telemetry",
-              "dashboard"
-            ]
+            "enum": ["local", "cloud"]
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Evidence capture choices. Both properties are required when this object is present.",
+          "required": ["minimum_level", "video_for_end_to_end"],
+          "properties": {
+            "minimum_level": {
+              "type": "string",
+              "enum": ["video", "screenshots", "traces_logs", "test_output", "text"],
+              "description": "Lowest ladder level this install accepts. Same levels as an evidence block ladder: video, screenshots, traces_logs, test_output, text."
+            },
+            "video_for_end_to_end": {
+              "type": "boolean",
+              "description": "True when an end-to-end flow is expected to reach the video level."
+            }
           }
         },
         "policies": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Limits from the setup interview. Every property is optional.",
+          "description": "Limits from the setup interview. Every property is optional. budget is the per-run cap.",
           "properties": {
             "max_parallel": {
               "type": "integer",
@@ -127,7 +145,7 @@
             "budget": {
               "type": "object",
               "additionalProperties": false,
-              "description": "Optional ceilings. Every property is optional. An empty object adds no ceilings.",
+              "description": "Per-run cap. Optional ceilings on cost, tokens, and wall time. Every property is optional. An empty object adds no ceilings.",
               "properties": {
                 "max_cost": {
                   "$ref": "common.schema.json#/$defs/money"
@@ -147,7 +165,7 @@
         "paths": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Where the factory lives, and which file holds the agent instructions. Both properties are optional.",
+          "description": "Where this install lives, and which file holds the agent instructions. Both properties are optional.",
           "properties": {
             "factory_root": {
               "type": "string",
@@ -163,59 +181,44 @@
         }
       }
     },
-    "modules": {
+    "skills": {
       "type": "array",
-      "description": "Modules this factory records. May be empty before the first module is listed. Each item carries its own blueprint_version so a partial update stays honest.",
+      "description": "Skills this install records. May be empty before the first skill is listed.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "name",
-          "required",
-          "origin",
-          "paths",
-          "build_progress",
-          "blueprint_version"
-        ],
+        "required": ["id", "version", "layer", "required", "paths"],
         "properties": {
-          "name": {
+          "id": {
             "type": "string",
-            "enum": [
-              "core-and-interfaces",
-              "scheduler",
-              "spec-gate",
-              "review-lane",
-              "planner",
-              "telemetry",
-              "dashboard"
-            ],
-            "description": "v0 module id. core-and-interfaces, scheduler, spec-gate, and review-lane are the required modules. planner, telemetry, and dashboard are optional."
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Kebab-case skill id. The same pattern as skill.json id."
+          },
+          "version": {
+            "$ref": "common.schema.json#/$defs/schema_version",
+            "description": "This skill's version as major.minor.patch. Independent of blueprint_version and of pack_version."
+          },
+          "layer": {
+            "type": "string",
+            "enum": ["org", "team", "repo"],
+            "description": "Layer this skill was taken from. org: org base. team: team layer. repo: the code repo."
+          },
+          "overrides": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+            "description": "Override marker base_id@base_version. base_id is kebab-case. base_version is semver core. Same pattern as skill.json overrides. Omit when this entry is not an override."
           },
           "required": {
             "type": "boolean",
-            "description": "Whether this module is required. The schema stores the boolean and does not cross-check it against name."
-          },
-          "origin": {
-            "type": "string",
-            "enum": ["built", "adopted"],
-            "description": "built: written by the build. adopted: taken from an existing factory."
+            "description": "Whether the resolved set includes this skill. The schema stores the boolean and does not cross-check it against id or layer."
           },
           "paths": {
             "type": "array",
-            "description": "Globs for the files that belong to this module. May be empty when the module is skipped. Glob syntax is not checked beyond a non-empty string.",
+            "description": "Globs for the files that belong to this skill folder. May be empty. Glob syntax is not checked beyond a non-empty string.",
             "items": {
               "type": "string",
               "minLength": 1
             }
-          },
-          "build_progress": {
-            "type": "string",
-            "enum": ["planned", "building", "built", "passing", "skipped"],
-            "description": "How far this module is. A resume continues at the first module whose value is not passing."
-          },
-          "blueprint_version": {
-            "$ref": "common.schema.json#/$defs/schema_version",
-            "description": "Blueprint version this module actually reached. May differ from the top-level blueprint_version."
           }
         }
       }
@@ -224,7 +227,7 @@
       "type": "object",
       "additionalProperties": false,
       "description": "Last conformance suite result. Omit this object until the first suite run.",
-      "required": ["ran_at", "summary", "failing_cases", "interfaces"],
+      "required": ["ran_at", "summary", "failing_cases"],
       "properties": {
         "ran_at": {
           "$ref": "common.schema.json#/$defs/timestamp"
@@ -255,16 +258,6 @@
             "type": "string",
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           }
-        },
-        "interfaces": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "description": "Interfaces the suite exercised.",
-          "items": {
-            "type": "string",
-            "enum": ["cli", "http"]
-          }
         }
       }
     },
@@ -272,7 +265,7 @@
       "type": "object",
       "additionalProperties": false,
       "description": "Drift baseline. Hashes follow the algorithm in docs/manifest-and-drift.md.",
-      "required": ["revision", "recorded_at", "modules"],
+      "required": ["revision", "recorded_at", "skills"],
       "properties": {
         "revision": {
           "type": "string",
@@ -282,12 +275,12 @@
         "recorded_at": {
           "$ref": "common.schema.json#/$defs/timestamp"
         },
-        "modules": {
+        "skills": {
           "type": "object",
-          "description": "One entry per recorded module. Keys are module names. Names outside the v0 list are allowed. An empty object is allowed.",
+          "description": "One entry per recorded skill folder. Keys are skill ids in kebab-case. An empty object is allowed. The schema does not require a key for every skills item.",
           "propertyNames": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           },
           "additionalProperties": {
             "type": "object",
@@ -297,11 +290,11 @@
               "hash": {
                 "type": "string",
                 "pattern": "^[0-9a-f]{64}$",
-                "description": "Module hash. Lowercase SHA-256 hex."
+                "description": "Skill folder hash. Lowercase SHA-256 hex."
               },
               "files": {
                 "type": "object",
-                "description": "File hashes that explain the module hash. Keys are paths relative to the factory root. An empty object means no file matched.",
+                "description": "File hashes that explain the skill folder hash. Keys are paths relative to the factory root. An empty object means no file matched.",
                 "propertyNames": {
                   "type": "string",
                   "minLength": 1,
@@ -319,7 +312,7 @@
     },
     "history": {
       "type": "array",
-      "description": "Build and update records, oldest first. May be empty before the first build is recorded.",
+      "description": "Build and update records, oldest first. May be empty before the first build is recorded. from_version and to_version are blueprint versions.",
       "items": {
         "type": "object",
         "additionalProperties": false,

@@ -1,1 +1,1 @@
-Breaks the build_progress enum on modules[].build_progress. The value "done" is not one of planned, building, built, passing, or skipped.
+Breaks the layer enum on skills[].layer. The value "built" is not one of org, team, or repo.
