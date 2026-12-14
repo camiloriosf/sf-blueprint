@@ -17,4 +17,4 @@ Status: v0 in progress, nothing released yet.
 
 License: Apache-2.0 ([LICENSE](LICENSE)).
 
-How to propose a change: [CONTRIBUTING.md](CONTRIBUTING.md). Versions, contract changes and migration notes: [CHANGELOG.md](CHANGELOG.md).
+How to propose a change: [CONTRIBUTING.md](CONTRIBUTING.md). Versions, contract changes and migration notes: [CHANGELOG.md](CHANGELOG.md). Run modes, triggers, and platform gates: [docs/run-modes.md](docs/run-modes.md).
