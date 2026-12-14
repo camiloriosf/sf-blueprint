@@ -2,6 +2,8 @@
 
 Index of the skill pack. One row per skill. A skill is a folder `skills/<skill_id>/` with `SKILL.md` and `skill.json`. The format, the metadata fields and the layering rules are in [docs/skill-format.md](../docs/skill-format.md).
 
+There is no dashboard skill, and a later static page skill is planned for viewing state.
+
 Copy [skills/_template/](_template/) when adding a skill. The template is not a row in this index. A later change flips a row from `planned` to `available` when that skill's folder lands.
 
 | id | required or optional | intent | status |
@@ -16,7 +18,7 @@ Copy [skills/_template/](_template/) when adding a skill. The template is not a 
 | `evidence-readiness-audit` | required | Open one draft PR that reports whether evidence is ready. | planned |
 | `evidence-capture` | required | Record evidence for a change and state why capture stopped. | planned |
 | `update` | required | Preserve a customization when the base moves, and flag a stale override. | planned |
-| `planner` | optional | Propose a task plan for a work order. | planned |
-| `telemetry` | optional | Record per-run usage and enforce caps on time, tokens and cost. | planned |
+| `planner` | optional | Propose a task plan for a work order. | available |
+| `telemetry` | optional | Record usage for each call or step and total it into the run report. | available |
 | `ablation-replay` | optional | Replay past work orders to compare a skill change. | planned |
 | `ui-static-page` | optional | Write a static page that opens from disk, with no network requests and no external assets. | planned |

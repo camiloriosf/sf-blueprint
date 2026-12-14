@@ -1,0 +1,37 @@
+{
+  "schema_version": "0.1.0",
+  "id": "telemetry",
+  "version": "1.0.0",
+  "required": false,
+  "intent": "Record usage for each call or step and total it into the run report.",
+  "reads": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "TelemetryRecord",
+      "path": "blueprint/work-orders/{work_order_id}/telemetry.jsonl"
+    },
+    {
+      "contract": "RunReport",
+      "path": "blueprint/work-orders/{work_order_id}/run-report.json"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "TelemetryRecord",
+      "path": "blueprint/work-orders/{work_order_id}/telemetry.jsonl"
+    },
+    {
+      "contract": "RunReport",
+      "path": "blueprint/work-orders/{work_order_id}/run-report.json"
+    },
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    }
+  ],
+  "relies_on_gates": [],
+  "caps_required": true
+}

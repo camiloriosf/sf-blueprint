@@ -1,0 +1,33 @@
+{
+  "schema_version": "0.1.0",
+  "id": "planner",
+  "version": "1.0.0",
+  "required": false,
+  "intent": "Propose a task plan for a work order.",
+  "reads": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    },
+    {
+      "contract": "Scope",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    },
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    }
+  ],
+  "relies_on_gates": [],
+  "caps_required": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-1",
+  "task_id": "task-1",
+  "time": "2026-12-13T15:04:00Z",
+  "tokens": 1500,
+  "cost": {
+    "tokens_in": 1200,
+    "tokens_out": 300,
+    "amount": {
+      "amount": 0.02,
+      "currency": "USD"
+    }
+  },
+  "outcome": "completed"
+}
