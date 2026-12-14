@@ -21,18 +21,10 @@
     "next_steps"
   ],
   "$defs": {
-    "module_name": {
+    "skill_id": {
       "type": "string",
-      "enum": [
-        "core-and-interfaces",
-        "scheduler",
-        "spec-gate",
-        "review-lane",
-        "planner",
-        "telemetry",
-        "dashboard"
-      ],
-      "description": "v0 module id. The same seven ids as the manifest."
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Kebab-case skill id. The same pattern as skill.json id and as manifest skills[].id."
     },
     "suite_run": {
       "type": "object",
@@ -95,11 +87,11 @@
     },
     "suite_before": {
       "$ref": "#/$defs/suite_run",
-      "description": "Full suite through both interfaces, recorded before any module file is changed."
+      "description": "Full suite recorded before any skill folder is changed. When the repo has evals, the counts come from that run."
     },
     "suite_after": {
       "$ref": "#/$defs/suite_run",
-      "description": "Full suite through both interfaces on the tree this update leaves behind."
+      "description": "Full suite on the tree this update leaves behind. When the repo has evals, the counts come from that run."
     },
     "drift": {
       "type": "object",
@@ -114,7 +106,7 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "module",
+              "skill",
               "heading",
               "changed",
               "why",
@@ -122,13 +114,13 @@
               "compatible_with_contracts"
             ],
             "properties": {
-              "module": {
-                "$ref": "#/$defs/module_name"
+              "skill": {
+                "$ref": "#/$defs/skill_id"
               },
               "heading": {
                 "type": "string",
                 "minLength": 1,
-                "description": "Heading text after the level-3 marker. Date, module id, and short title."
+                "description": "Heading text after the level-3 marker. Date, skill id, and short title."
               },
               "changed": {
                 "type": "string",
@@ -154,14 +146,14 @@
         },
         "unlogged": {
           "type": "array",
-          "description": "Modules whose recomputed hash differs from the baseline and whose changed paths are not all named by an in-range changes-log entry. One item per such module.",
+          "description": "Skills whose recomputed hash differs from the baseline and whose changed paths are not all named by an in-range changes-log entry. One item per such skill.",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["module", "summary", "paths"],
+            "required": ["skill", "summary", "paths"],
             "properties": {
-              "module": {
-                "$ref": "#/$defs/module_name"
+              "skill": {
+                "$ref": "#/$defs/skill_id"
               },
               "summary": {
                 "type": "string",
@@ -185,14 +177,14 @@
     },
     "applied": {
       "type": "array",
-      "description": "Modules whose hash matched the baseline and whose update was applied directly.",
+      "description": "Skills whose hash matched the baseline and whose update was applied directly.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["module", "summary"],
+        "required": ["skill", "summary"],
         "properties": {
-          "module": {
-            "$ref": "#/$defs/module_name"
+          "skill": {
+            "$ref": "#/$defs/skill_id"
           },
           "summary": {
             "type": "string",
@@ -203,20 +195,20 @@
     },
     "merged_around": {
       "type": "array",
-      "description": "Modules whose team change was kept and whose update combined cleanly around it, and whose cases passed afterwards.",
+      "description": "Skills whose team change was kept and whose update combined cleanly around it, and whose evals passed afterwards when the repo has evals. A team override is a customization kept this way.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["module", "team_change_refs", "summary"],
+        "required": ["skill", "team_change_refs", "summary"],
         "properties": {
-          "module": {
-            "$ref": "#/$defs/module_name"
+          "skill": {
+            "$ref": "#/$defs/skill_id"
           },
           "team_change_refs": {
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
-            "description": "Heading texts of the changes-log entries that record the team change.",
+            "description": "Heading texts of the changes-log entries that record the team change. When no in-range entry exists, one ref states that the team change is unlogged.",
             "items": {
               "type": "string",
               "minLength": 1
@@ -231,14 +223,14 @@
     },
     "not_updated": {
       "type": "array",
-      "description": "Affected modules this update did not keep. Each item has a reason code, a reason, and a suggested manual step.",
+      "description": "Affected skills this update did not keep. Each item has a reason code, a reason, and a suggested manual step.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["module", "reason_code", "reason", "suggested_manual_step"],
+        "required": ["skill", "reason_code", "reason", "suggested_manual_step"],
         "properties": {
-          "module": {
-            "$ref": "#/$defs/module_name"
+          "skill": {
+            "$ref": "#/$defs/skill_id"
           },
           "reason_code": {
             "type": "string",
@@ -264,22 +256,22 @@
     },
     "no_update_needed": {
       "type": "array",
-      "description": "Recorded modules the target version does not affect, including a module whose build_progress is skipped.",
+      "description": "Recorded skills the target version does not affect.",
       "uniqueItems": true,
       "items": {
-        "$ref": "#/$defs/module_name"
+        "$ref": "#/$defs/skill_id"
       }
     },
     "manifest_changes": {
       "type": "object",
       "additionalProperties": false,
-      "description": "What this update wrote to the manifest. Hashes and per-module blueprint_version change only for modules that stayed updated. The top-level blueprint_version changes only when every affected module stayed updated.",
+      "description": "What this update wrote to the manifest. Hashes and per-skill blueprint_version change only for skills that stayed updated. The top-level blueprint_version changes only when every affected skill stayed updated.",
       "required": [
         "top_level_blueprint_version",
         "top_level_set_to_target",
         "contracts_version",
         "contracts_version_changed",
-        "modules",
+        "skills",
         "history_appended",
         "history_report",
         "conformance_updated"
@@ -300,24 +292,24 @@
         "contracts_version_changed": {
           "type": "boolean"
         },
-        "modules": {
+        "skills": {
           "type": "array",
-          "description": "One entry per module in manifest.modules after this update.",
+          "description": "One entry per skill in manifest.skills after this update.",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["module", "blueprint_version", "baseline_hash_updated"],
+            "required": ["skill", "blueprint_version", "baseline_hash_updated"],
             "properties": {
-              "module": {
-                "$ref": "#/$defs/module_name"
+              "skill": {
+                "$ref": "#/$defs/skill_id"
               },
               "blueprint_version": {
                 "$ref": "common.schema.json#/$defs/schema_version",
-                "description": "That module's blueprint_version after this update."
+                "description": "That skill's blueprint_version after this update."
               },
               "baseline_hash_updated": {
                 "type": "boolean",
-                "description": "True when this update replaced baseline.modules for this module."
+                "description": "True when this update replaced baseline.skills for this skill."
               }
             }
           }

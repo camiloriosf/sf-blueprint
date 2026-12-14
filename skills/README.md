@@ -17,7 +17,7 @@ Copy [skills/_template/](_template/) when adding a skill. The template is not a 
 | `fix-loop` | required | Retry a failed task within the attempt cap. | available |
 | `evidence-readiness-audit` | required | Check whether an agent can produce real evidence alone, report each evidence type, and propose the fixes as one draft PR. | available |
 | `evidence-capture` | required | Record the strongest evidence a change allows and fill the evidence block on the draft PR. | available |
-| `update` | required | Preserve a customization when the base moves, and flag a stale override. | planned |
+| `update` | required | Find drift, preserve a customization including a team override, and pin the resolved skill set into the code repo on a draft PR. | available |
 | `planner` | optional | Propose a task plan for a work order. | available |
 | `telemetry` | optional | Record usage for each call or step and total it into the run report. | available |
 | `ablation-replay` | optional | Replay past work orders to compare a skill change. | planned |
