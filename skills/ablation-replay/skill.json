@@ -1,0 +1,53 @@
+{
+  "schema_version": "0.1.0",
+  "id": "ablation-replay",
+  "version": "1.0.0",
+  "required": false,
+  "intent": "Replay past merged work orders with guidance skills removed and recommend keep, trim, or remove for each skill and model.",
+  "reads": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    },
+    {
+      "contract": "Review",
+      "path": "blueprint/work-orders/{work_order_id}/reviews/{task_id}-{attempt}-{reviewer_id}.json"
+    },
+    {
+      "contract": "EvidenceBlock",
+      "path": "blueprint/work-orders/{work_order_id}/evidence/{task_id}.json"
+    },
+    {
+      "contract": "RunReport",
+      "path": "blueprint/work-orders/{work_order_id}/run-report.json"
+    },
+    {
+      "contract": "ReadinessReport",
+      "path": "blueprint/readiness-report.json"
+    },
+    {
+      "contract": "Skill",
+      "path": "blueprint/skills/{skill_id}/skill.json"
+    },
+    {
+      "contract": "Skill",
+      "path": "teams/{team_id}/skills/{skill_id}/skill.json"
+    },
+    {
+      "contract": "Skill",
+      "path": "skills/{skill_id}/skill.json"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "AblationReport",
+      "path": "evals/reports/ablation-{date}.json"
+    }
+  ],
+  "relies_on_gates": [],
+  "caps_required": true
+}

@@ -1,0 +1,1 @@
+Breaks the recommendation enum keep, trim, remove on a skills item. The value drop is outside that enum.

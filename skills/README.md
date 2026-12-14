@@ -20,5 +20,5 @@ Copy [skills/_template/](_template/) when adding a skill. The template is not a 
 | `update` | required | Find drift, preserve a customization including a team override, and pin the resolved skill set into the code repo on a draft PR. | available |
 | `planner` | optional | Propose a task plan for a work order. | available |
 | `telemetry` | optional | Record usage for each call or step and total it into the run report. | available |
-| `ablation-replay` | optional | Replay past work orders to compare a skill change. | planned |
+| `ablation-replay` | optional | Replay past merged work orders with guidance skills removed and recommend keep, trim, or remove for each skill and model. | available |
 | `ui-static-page` | optional | Write a static page that opens from disk, with no network requests and no external assets. | planned |

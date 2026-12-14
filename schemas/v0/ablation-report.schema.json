@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/ablation-report.schema.json",
+  "title": "AblationReport",
+  "description": "One skill ablation replay for one team. The file is evals/reports/ablation-<date>.json. The protocol is evals/ablation.md. schema_version is the contracts version. The skill does not act on a recommendation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "team",
+    "replay_size",
+    "low_confidence",
+    "models",
+    "skills"
+  ],
+  "$defs": {
+    "opaque_label": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\\\]+$",
+      "description": "Opaque label. No backslash. Readers do not interpret it."
+    },
+    "skill_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One skill on one model. Metrics are means across the runs the protocol names. pass_rate_spread is the spread of the pass rate across those runs.",
+      "required": [
+        "skill_id",
+        "model",
+        "recommendation",
+        "pass_rate_mean",
+        "pass_rate_spread",
+        "cost_mean",
+        "time_mean",
+        "attempts_mean",
+        "evidence_level_mean",
+        "later_defects_mean"
+      ],
+      "properties": {
+        "skill_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Kebab-case skill id. The same pattern as skill.json id."
+        },
+        "model": {
+          "$ref": "#/$defs/opaque_label"
+        },
+        "recommendation": {
+          "type": "string",
+          "enum": ["keep", "trim", "remove"],
+          "description": "keep, trim, or remove. Teams decide. This report does not apply the recommendation."
+        },
+        "pass_rate_mean": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Arithmetic mean of the per-run pass rates. Each rate is from 0 to 1."
+        },
+        "pass_rate_spread": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Highest per-run pass rate minus the lowest per-run pass rate."
+        },
+        "cost_mean": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/money"
+            }
+          ],
+          "properties": {
+            "amount": {
+              "minimum": 0
+            }
+          },
+          "description": "Mean spend. amount is zero or greater. currency is the money shape from the shared definitions. Amounts are not converted."
+        },
+        "time_mean": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Mean elapsed minutes."
+        },
+        "attempts_mean": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Mean task attempt count."
+        },
+        "evidence_level_mean": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque string for the evidence level reached. The schema does not interpret it and does not fix an enum."
+        },
+        "later_defects_mean": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Mean count of defects found later in review."
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "generated_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "team": {
+      "$ref": "#/$defs/opaque_label"
+    },
+    "replay_size": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20,
+      "description": "How many merged work orders this report replayed. The protocol default is 10 and the maximum is 20. A size below 10 requires low_confidence true."
+    },
+    "low_confidence": {
+      "type": "boolean",
+      "description": "True when fewer than 10 work orders were available, a variant finished fewer than 3 runs, or a cap stopped the replay."
+    },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Opaque model labels this report covers. At least one.",
+      "items": {
+        "$ref": "#/$defs/opaque_label"
+      }
+    },
+    "skills": {
+      "type": "array",
+      "description": "One row per skill per model the protocol completed. May be empty when no row is complete. The schema does not check that each pair is unique.",
+      "items": {
+        "$ref": "#/$defs/skill_row"
+      }
+    },
+    "stopped_by_cap": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Present when a ceiling stopped the replay. Omit when the replay finished inside its ceilings.",
+      "required": ["scope", "ceiling"],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": ["run", "replay"],
+          "description": "run when one replayed run hit its ceiling. replay when the whole replay hit its ceiling."
+        },
+        "ceiling": {
+          "type": "string",
+          "enum": ["max_wall_minutes", "max_tokens", "max_cost"],
+          "description": "Which ceiling stopped the work."
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "allOf": [
+    {
+      "description": "Fewer than 10 work orders is a low-confidence report.",
+      "if": {
+        "properties": {
+          "replay_size": {
+            "maximum": 9
+          }
+        },
+        "required": ["replay_size"]
+      },
+      "then": {
+        "properties": {
+          "low_confidence": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "description": "A cap stop is a low-confidence report.",
+      "if": {
+        "required": ["stopped_by_cap"]
+      },
+      "then": {
+        "properties": {
+          "low_confidence": {
+            "const": true
+          }
+        }
+      }
+    }
+  ]
+}
