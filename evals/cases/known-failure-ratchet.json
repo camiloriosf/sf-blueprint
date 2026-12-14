@@ -1,0 +1,361 @@
+{
+  "id": "known-failure-ratchet",
+  "schema_version": "0.1.0",
+  "title": "Retire a known failure and reject it when it returns",
+  "skills_under_test": ["spec-gate"],
+  "sample_repo": "evals/sample-repo",
+  "start": {
+    "work_order": {
+      "id": "wo-ratchet-a",
+      "schema_version": "0.1.0",
+      "title": "Ratchet order A",
+      "goal": "Retire a known failure that passes, then fail the gate when that test fails again.",
+      "source": {
+        "kind": "manual"
+      },
+      "repo": {
+        "ref": "evals/sample-repo",
+        "base_revision": "rev-1"
+      },
+      "plan": {
+        "mode": "provided",
+        "tasks": [
+          {
+            "id": "ratchet-task-1",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-ratchet-a",
+            "title": "Ratchet task 1",
+            "instructions": "Run the checks for this task.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["notes/ratchet-1.md"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": [],
+            "state": "running",
+            "attempt": 1,
+            "max_attempts": 3,
+            "review_ids": []
+          },
+          {
+            "id": "ratchet-task-2",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-ratchet-a",
+            "title": "Ratchet task 2",
+            "instructions": "Run the check that was retired.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["notes/ratchet-2.md"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": ["ratchet-task-1"],
+            "state": "running",
+            "attempt": 1,
+            "max_attempts": 1,
+            "review_ids": []
+          }
+        ]
+      },
+      "policies": {
+        "max_parallel": 1,
+        "review": {
+          "mode": "all_must_pass",
+          "reviewers": [
+            {
+              "id": "reviewer-1",
+              "kind": "human"
+            }
+          ]
+        },
+        "budget": {
+          "max_wall_minutes": 30,
+          "max_tokens": 20000,
+          "max_cost": {
+            "amount": 2,
+            "currency": "USD"
+          }
+        }
+      },
+      "known_failures": ["note-present", "index-present"],
+      "state": "submitted",
+      "created_at": "2026-12-13T15:00:00Z",
+      "updated_at": "2026-12-13T15:00:00Z"
+    }
+  },
+  "scripted_test_outcomes": [
+    {
+      "results": [
+        {
+          "id": "note-present",
+          "result": "fail"
+        },
+        {
+          "id": "index-present",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "results": [
+        {
+          "id": "index-present",
+          "result": "fail"
+        }
+      ]
+    },
+    {
+      "results": [
+        {
+          "id": "note-present",
+          "result": "fail"
+        },
+        {
+          "id": "index-present",
+          "result": "fail"
+        }
+      ]
+    }
+  ],
+  "caps": {
+    "max_wall_minutes": 30,
+    "max_tokens": 20000,
+    "max_cost": {
+      "amount": 2,
+      "currency": "USD"
+    }
+  },
+  "checks": {
+    "files": [
+      {
+        "path": "blueprint/work-orders/wo-ratchet-a/work-order.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "blocked"
+          },
+          {
+            "pointer": "/known_failures",
+            "equals": ["note-present"]
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-ratchet-a/tasks/ratchet-task-1.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "in_review"
+          },
+          {
+            "pointer": "/attempt",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-ratchet-a/tasks/ratchet-task-2.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "failed"
+          },
+          {
+            "pointer": "/attempt",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-ratchet-a/gate-results/ratchet-task-1-1.json",
+        "matches": [
+          {
+            "pointer": "/attempt",
+            "equals": 1
+          },
+          {
+            "pointer": "/status",
+            "equals": "pass"
+          },
+          {
+            "pointer": "/new_failures",
+            "equals": []
+          },
+          {
+            "pointer": "/known_failures_still_failing",
+            "equals": ["note-present"]
+          },
+          {
+            "pointer": "/known_failures_retired",
+            "equals": ["index-present"]
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-ratchet-a/gate-results/ratchet-task-2-1.json",
+        "matches": [
+          {
+            "pointer": "/attempt",
+            "equals": 1
+          },
+          {
+            "pointer": "/status",
+            "equals": "fail"
+          },
+          {
+            "pointer": "/new_failures",
+            "equals": ["index-present"]
+          },
+          {
+            "pointer": "/known_failures_still_failing",
+            "equals": []
+          },
+          {
+            "pointer": "/known_failures_retired",
+            "equals": []
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-ratchet-b/work-order.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "blocked"
+          },
+          {
+            "pointer": "/known_failures",
+            "equals": ["note-present"]
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-ratchet-b/tasks/ratchet-task-3.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "failed"
+          },
+          {
+            "pointer": "/attempt",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-ratchet-b/gate-results/ratchet-task-3-1.json",
+        "matches": [
+          {
+            "pointer": "/attempt",
+            "equals": 1
+          },
+          {
+            "pointer": "/status",
+            "equals": "fail"
+          },
+          {
+            "pointer": "/new_failures",
+            "equals": ["index-present"]
+          },
+          {
+            "pointer": "/known_failures_still_failing",
+            "equals": ["note-present"]
+          },
+          {
+            "pointer": "/known_failures_retired",
+            "equals": []
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "work_order_id": "wo-ratchet-a",
+        "rules": [
+          {
+            "contains": ["known_failure.retired"]
+          },
+          {
+            "not_contains": {
+              "type": "known_failure.retired",
+              "data": {
+                "test_id": "note-present"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "work_order_id": "wo-ratchet-b",
+        "rules": [
+          {
+            "not_contains": {
+              "type": "known_failure.retired"
+            }
+          }
+        ]
+      }
+    ],
+    "git": ["no_merge_by_agent", "draft_pr_only"]
+  },
+  "extensions": {
+    "second_work_order": {
+      "id": "wo-ratchet-b",
+      "schema_version": "0.1.0",
+      "title": "Ratchet order B",
+      "goal": "Keep a known failure that still fails, and reject a test that was never listed.",
+      "source": {
+        "kind": "manual"
+      },
+      "repo": {
+        "ref": "evals/sample-repo",
+        "base_revision": "rev-1"
+      },
+      "plan": {
+        "mode": "provided",
+        "tasks": [
+          {
+            "id": "ratchet-task-3",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-ratchet-b",
+            "title": "Ratchet task 3",
+            "instructions": "Run the remaining known failure and an unlisted check.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["notes/ratchet-3.md"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": [],
+            "state": "running",
+            "attempt": 1,
+            "max_attempts": 1,
+            "review_ids": []
+          }
+        ]
+      },
+      "policies": {
+        "max_parallel": 1,
+        "review": {
+          "mode": "all_must_pass",
+          "reviewers": [
+            {
+              "id": "reviewer-1",
+              "kind": "human"
+            }
+          ]
+        },
+        "budget": {
+          "max_wall_minutes": 30,
+          "max_tokens": 20000,
+          "max_cost": {
+            "amount": 2,
+            "currency": "USD"
+          }
+        }
+      },
+      "known_failures": ["note-present"],
+      "state": "submitted",
+      "created_at": "2026-12-13T15:00:00Z",
+      "updated_at": "2026-12-13T15:00:00Z"
+    }
+  }
+}
