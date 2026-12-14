@@ -1,0 +1,10 @@
+{
+  "schema_version": "0.1.0",
+  "org_repo": "org-skills-1",
+  "owners": [
+    {
+      "paths": ["**"],
+      "team": "team-default"
+    }
+  ]
+}

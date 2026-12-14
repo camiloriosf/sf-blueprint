@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/pointer.schema.json",
+  "title": "Pointer",
+  "description": "Pointer file for a code repo. It names the org skills repo, the pinned pack version, and which team owns which paths. Field rules and routing are in docs/routing.md. schema_version is the contracts version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "org_repo",
+    "pack_version",
+    "owners"
+  ],
+  "$defs": {
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One team and the path globs it owns.",
+      "required": ["paths", "team"],
+      "properties": {
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Path globs this team owns. At least one. Glob syntax is not checked beyond a non-empty string.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "team": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "Team id. Opaque. The same pattern as other ids."
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "org_repo": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque reference to the org skills repo. Not an id. The schema does not interpret it."
+    },
+    "pack_version": {
+      "$ref": "common.schema.json#/$defs/schema_version",
+      "description": "Pinned pack version as major.minor.patch. Independent of schema_version."
+    },
+    "owners": {
+      "type": "array",
+      "description": "Teams and the path globs they own. May be empty. Routing when no owner matches is defined in docs/routing.md.",
+      "items": {
+        "$ref": "#/$defs/owner"
+      }
+    },
+    "default_team": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Team id used when a touched path matches no owner. Omit when there is no default."
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}

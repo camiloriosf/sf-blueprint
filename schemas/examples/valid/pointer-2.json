@@ -1,0 +1,19 @@
+{
+  "schema_version": "0.1.0",
+  "org_repo": "org-skills-1",
+  "pack_version": "1.2.0",
+  "owners": [
+    {
+      "paths": ["src/billing/**"],
+      "team": "team-billing"
+    },
+    {
+      "paths": ["src/shipping/**"],
+      "team": "team-shipping"
+    }
+  ],
+  "default_team": "team-default",
+  "extensions": {
+    "area": "shared"
+  }
+}

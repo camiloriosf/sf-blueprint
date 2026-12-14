@@ -1,0 +1,1 @@
+Breaks the required list on an owners entry. The required field "paths" is missing.
