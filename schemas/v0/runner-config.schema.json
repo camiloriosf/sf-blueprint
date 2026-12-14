@@ -2,21 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schemas/v0/runner-config.schema.json",
   "title": "Runner configuration",
-  "description": "Configuration for the conformance runner. Field rules are in conformance/runner-spec.md. Paths use forward slashes and contain no backslash. A path is relative to the factory root, or absolute.",
+  "description": "Configuration for the optional CLI-only eval runner. The runner is not a factory runtime. Field rules are in conformance/runner-spec.md. Paths use forward slashes and contain no backslash. A path is relative to the runner's working directory, or absolute.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["cli", "http", "cases_dir", "manifest_path", "timeouts"],
+  "required": ["agent", "sample_repo", "cases_dir", "caps"],
   "properties": {
-    "cli": {
+    "agent": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Command prefix for the CLI binding. The runner appends the operation name as one more argument.",
+      "description": "Command prefix for the agent. The runner executes this array directly and does not use a shell.",
       "required": ["command"],
       "properties": {
         "command": {
           "type": "array",
           "minItems": 1,
-          "description": "Executable followed by fixed arguments. The first item is the program. Later items are arguments. No item is empty.",
+          "description": "Program followed by fixed arguments. The first item is the program. Later items are arguments. No item is empty.",
           "items": {
             "type": "string",
             "minLength": 1
@@ -24,65 +24,58 @@
         }
       }
     },
-    "http": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "HTTP binding. base_url is the origin the runner joins to /v0/ops/{operation}. ready_timeout_s is how long the runner waits for info.",
-      "required": ["base_url", "ready_timeout_s"],
-      "properties": {
-        "base_url": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Base URL of the factory HTTP service. Non-empty."
-        },
-        "start_command": {
-          "type": "array",
-          "minItems": 1,
-          "description": "Optional command that starts the HTTP service. Same shape as cli.command. Omitted when the service is already running.",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "ready_timeout_s": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "description": "Seconds to wait for a successful info response. Greater than zero."
-        }
-      }
+    "sample_repo": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\\\]+$",
+      "description": "Sample repo the runner copies into a scratch folder. Relative to the working directory, or absolute. Forward slashes. No backslash."
     },
     "cases_dir": {
       "type": "string",
       "minLength": 1,
       "pattern": "^[^\\\\]+$",
-      "description": "Directory of case files. Relative to the factory root, or absolute. Forward slashes. No backslash."
+      "description": "Directory of case files. Relative to the working directory, or absolute. Forward slashes. No backslash."
     },
-    "manifest_path": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "^[^\\\\]+$",
-      "description": "Path of the factory manifest. Relative to the factory root, or absolute. Forward slashes. No backslash."
-    },
-    "timeouts": {
+    "caps": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Limits the runner enforces while it drives a factory.",
-      "required": ["operation_s", "case_s", "poll_interval_ms"],
+      "description": "Ceilings the runner enforces for one case and for the whole run. Every property on each ceiling is required.",
+      "required": ["per_case", "run"],
       "properties": {
-        "operation_s": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "description": "Seconds allowed for one operation call, including a poll. Greater than zero."
+        "per_case": {
+          "$ref": "#/$defs/cap",
+          "description": "Ceilings for one case."
         },
-        "case_s": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "description": "Seconds allowed for one interface's execution of one case. Greater than zero."
-        },
-        "poll_interval_ms": {
+        "run": {
+          "$ref": "#/$defs/cap",
+          "description": "Ceilings for the whole run."
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "$defs": {
+    "cap": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Ceilings on wall time, tokens, and cost.",
+      "required": ["max_wall_minutes", "max_tokens", "max_cost"],
+      "properties": {
+        "max_wall_minutes": {
           "type": "integer",
-          "minimum": 1,
-          "description": "Milliseconds between polls. Integer, at least 1."
+          "minimum": 0,
+          "description": "Wall-time ceiling in minutes. Zero allows only zero minutes."
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Token ceiling. The runner compares tokens_in plus tokens_out with this integer. Zero allows only zero tokens."
+        },
+        "max_cost": {
+          "$ref": "common.schema.json#/$defs/money",
+          "description": "Money ceiling. The shared money shape."
         }
       }
     }
