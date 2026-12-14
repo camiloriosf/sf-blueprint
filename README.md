@@ -1,6 +1,6 @@
 # Factory Blueprint
 
-Factory Blueprint is a public, maintained, stack-agnostic blueprint. A team gives one master prompt to its coding agent, answers a few questions, and gets a factory built for its own stack. The result is checked against a shared conformance standard, and later upgraded to newer blueprint versions.
+Factory Blueprint (`sf-blueprint`) is a public, vendor-neutral skill pack plus evals. Agents follow plain skill files locally or headless. Hard gates are platform settings: documented, never built. Agents open draft PRs and a human merges.
 
 Status: v0 in progress, nothing released yet.
 
@@ -12,6 +12,8 @@ Status: v0 in progress, nothing released yet.
 | conformance/ | Interface, runner specification, case format and cases. |
 | playbook/ | Practice index and practice files. |
 | docs/ | Contracts, manifest and drift, and architecture. |
+| skills/ | The skill pack. One folder per skill. |
+| evals/ | Skill evals. Added by a later change. Until then, conformance/ holds the case material. |
 
 License: Apache-2.0 ([LICENSE](LICENSE)).
 

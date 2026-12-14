@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.1.0",
+  "id": "skill-template",
+  "version": "0.1.0",
+  "required": false,
+  "intent": "Copy this folder when adding a skill, then replace the placeholders with that skill's own text.",
+  "reads": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "EvidenceBlock",
+      "path": "blueprint/work-orders/{work_order_id}/evidence/{task_id}.md"
+    }
+  ],
+  "relies_on_gates": [],
+  "caps_required": false
+}

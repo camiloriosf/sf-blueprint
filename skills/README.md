@@ -1,0 +1,22 @@
+# Skills
+
+Index of the skill pack. One row per skill. A skill is a folder `skills/<skill_id>/` with `SKILL.md` and `skill.json`. The format, the metadata fields and the layering rules are in [docs/skill-format.md](../docs/skill-format.md).
+
+Copy [skills/_template/](_template/) when adding a skill. The template is not a row in this index. A later change flips a row from `planned` to `available` when that skill's folder lands.
+
+| id | required or optional | intent | status |
+| --- | --- | --- | --- |
+| `router` | required | Choose which skill handles a piece of work. | planned |
+| `spec-writing` | required | Write the spec and its acceptance checks before implementation. | planned |
+| `spec-gate` | required | Gate work on the spec and keep known failures from growing. | planned |
+| `work-orders` | required | Keep work-order state in repo files on the work branch. | planned |
+| `scheduling` | required | Order work so overlapping scopes run one after another. | planned |
+| `review-lane` | required | Record reviews and require every reviewer to pass. | planned |
+| `fix-loop` | required | Retry a failed task within the attempt cap. | planned |
+| `evidence-readiness-audit` | required | Open one draft PR that reports whether evidence is ready. | planned |
+| `evidence-capture` | required | Record evidence for a change and state why capture stopped. | planned |
+| `update` | required | Preserve a customization when the base moves, and flag a stale override. | planned |
+| `planner` | optional | Propose a task plan for a work order. | planned |
+| `telemetry` | optional | Record per-run usage and enforce caps on time, tokens and cost. | planned |
+| `ablation-replay` | optional | Replay past work orders to compare a skill change. | planned |
+| `ui-static-page` | optional | Write a static page that opens from disk, with no network requests and no external assets. | planned |
