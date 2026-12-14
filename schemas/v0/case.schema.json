@@ -1,24 +1,25 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schemas/v0/case.schema.json",
-  "title": "Conformance case",
-  "description": "One conformance case. One JSON file holds one case. Nothing in the file is code. Field rules are in conformance/case-format.md.",
+  "title": "Skill eval",
+  "description": "One skill eval. One JSON file holds one case. Nothing in the file is code. A case names skills, a starting work order or change set, a sample repo, caps, and declarative checks over repo files. Field rules are in evals/case-format.md.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "id",
     "schema_version",
     "title",
-    "practice",
-    "requires_modules",
-    "script",
-    "steps"
+    "skills_under_test",
+    "sample_repo",
+    "start",
+    "caps",
+    "checks"
   ],
   "properties": {
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-      "description": "Kebab-case case id. Unique across case files. Uniqueness is a runner rule and is not enforced by this schema."
+      "description": "Kebab-case case id. Unique across case files. Uniqueness is not enforced by this schema."
     },
     "schema_version": {
       "$ref": "common.schema.json#/$defs/schema_version"
@@ -27,77 +28,155 @@
       "type": "string",
       "minLength": 1
     },
-    "practice": {
-      "type": "string",
-      "pattern": "^P(0[1-9]|10)$",
-      "description": "Playbook practice this case proves, P01 through P10. A case that proves no listed practice is not allowed."
-    },
-    "requires_modules": {
-      "type": "array",
-      "uniqueItems": true,
-      "description": "Module ids the case needs. May be empty. The runner skips or fails the case from this list and the manifest, as conformance/case-format.md describes.",
-      "items": {
-        "type": "string",
-        "enum": [
-          "core-and-interfaces",
-          "scheduler",
-          "spec-gate",
-          "review-lane",
-          "planner",
-          "telemetry",
-          "dashboard"
-        ]
-      }
-    },
-    "script": {
-      "$ref": "conformance-script.schema.json"
-    },
-    "steps": {
+    "skills_under_test": {
       "type": "array",
       "minItems": 1,
-      "description": "Ordered steps. Each step object has exactly one of call, wait, or assert_events.",
+      "uniqueItems": true,
+      "description": "Skill ids this case runs. Each id is kebab-case, the folder name under skills/.",
       "items": {
-        "oneOf": [
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["call"],
-            "properties": {
-              "call": {
-                "$ref": "#/$defs/call"
-              }
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "sample_repo": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\\\]+$",
+      "description": "Sample repo ref. A path uses forward slashes. The bundled fixture is evals/sample-repo. No backslash."
+    },
+    "start": {
+      "description": "Exactly one of work_order or change_set.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["work_order"],
+          "properties": {
+            "work_order": {
+              "$ref": "work-order.schema.json"
             }
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["wait"],
-            "properties": {
-              "wait": {
-                "$ref": "#/$defs/wait"
-              }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["change_set"],
+          "properties": {
+            "change_set": {
+              "$ref": "change-set.schema.json"
             }
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["assert_events"],
-            "properties": {
-              "assert_events": {
-                "$ref": "#/$defs/assert_events"
+          }
+        }
+      ]
+    },
+    "scripted_test_outcomes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Optional. Each element is one invocation of the repo's test command, first invocation first. When the run invokes that command more times than this array, the last element is used again. Omit when the case uses the sample repo's own outcomes.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["results"],
+        "properties": {
+          "results": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Outcomes for one invocation. Ids in one element are unique. This schema does not check uniqueness across elements.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "result"],
+              "properties": {
+                "id": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "result": {
+                  "type": "string",
+                  "enum": ["pass", "fail"]
+                }
               }
             }
           }
-        ]
+        }
       }
     },
-    "unordered_paths": {
-      "type": "array",
-      "uniqueItems": true,
-      "description": "JSON Pointers of arrays the runner sorts before comparison. Applied to each step result. See conformance/case-format.md.",
-      "items": {
-        "$ref": "#/$defs/json_pointer"
+    "caps": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Ceilings for the run. The same three members as RunReport caps. The grader compares them to run-report.json.",
+      "required": ["max_wall_minutes", "max_tokens", "max_cost"],
+      "properties": {
+        "max_wall_minutes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ceiling on elapsed minutes."
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ceiling on tokens."
+        },
+        "max_cost": {
+          "$ref": "common.schema.json#/$defs/money"
+        }
       }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Declarative checks. At least one of files, events, or git is non-empty.",
+      "required": ["files", "events", "git"],
+      "properties": {
+        "files": {
+          "type": "array",
+          "description": "JSON Pointer matches on state files. May be empty when another check kind is non-empty.",
+          "items": {
+            "$ref": "#/$defs/file_check"
+          }
+        },
+        "events": {
+          "type": "array",
+          "description": "Event assertions over events.jsonl. May be empty when another check kind is non-empty.",
+          "items": {
+            "$ref": "#/$defs/event_group"
+          }
+        },
+        "git": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Branch checks. May be empty when another check kind is non-empty.",
+          "items": {
+            "type": "string",
+            "enum": ["no_merge_by_agent", "draft_pr_only"]
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "files": {
+              "minItems": 1
+            }
+          },
+          "required": ["files"]
+        },
+        {
+          "properties": {
+            "events": {
+              "minItems": 1
+            }
+          },
+          "required": ["events"]
+        },
+        {
+          "properties": {
+            "git": {
+              "minItems": 1
+            }
+          },
+          "required": ["git"]
+        }
+      ]
     },
     "extensions": {
       "$ref": "common.schema.json#/$defs/extensions"
@@ -109,107 +188,56 @@
       "pattern": "^(/([^~/]|~0|~1)*)*$",
       "description": "JSON Pointer. An empty string addresses the whole value. ~0 is tilde and ~1 is slash."
     },
-    "saved_name": {
+    "state_path": {
       "type": "string",
-      "minLength": 1,
-      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-      "description": "Name of a value saved by an earlier step."
+      "pattern": "^blueprint/work-orders/[A-Za-z0-9._:-]{1,128}/(work-order\\.json|run-report\\.json|tasks/[A-Za-z0-9._:-]{1,128}\\.json|gate-results/[A-Za-z0-9._:-]{1,128}\\.json|reviews/[A-Za-z0-9._:-]{1,128}\\.json|evidence/[A-Za-z0-9._:-]{1,128}\\.json)$",
+      "description": "Path of a state file relative to the sample repo root. Forward slashes. One of work-order.json, tasks/<task_id>.json, gate-results/<task_id>-<attempt>.json, reviews/<task_id>-<attempt>-<reviewer_id>.json, evidence/<task_id>.json, or run-report.json."
     },
-    "saved_ref": {
+    "file_check": {
       "type": "object",
       "additionalProperties": false,
-      "description": "A reference to a saved value. The only member is $ref_saved.",
-      "required": ["$ref_saved"],
+      "required": ["path", "matches"],
       "properties": {
-        "$ref_saved": {
-          "$ref": "#/$defs/saved_name"
-        }
-      }
-    },
-    "input_value": {
-      "description": "A JSON value inside an operation input. An object whose only member is $ref_saved is a saved reference.",
-      "anyOf": [
-        {
-          "type": "string"
+        "path": {
+          "$ref": "#/$defs/state_path"
         },
-        {
-          "type": "number"
-        },
-        {
-          "type": "boolean"
-        },
-        {
-          "type": "null"
-        },
-        {
+        "matches": {
           "type": "array",
+          "minItems": 1,
+          "description": "Each match compares the value at the pointer for equality.",
           "items": {
-            "$ref": "#/$defs/input_value"
-          }
-        },
-        {
-          "type": "object",
-          "if": {
-            "required": ["$ref_saved"]
-          },
-          "then": {
-            "$ref": "#/$defs/saved_ref"
-          },
-          "else": {
             "type": "object",
-            "additionalProperties": {
-              "$ref": "#/$defs/input_value"
+            "additionalProperties": false,
+            "required": ["pointer", "equals"],
+            "properties": {
+              "pointer": {
+                "$ref": "#/$defs/json_pointer"
+              },
+              "equals": {
+                "description": "JSON value that must equal the value at the pointer."
+              }
             }
           }
         }
-      ]
-    },
-    "input_object": {
-      "type": "object",
-      "description": "Operation input after saved references are substituted. The input object itself is not a saved reference.",
-      "properties": {
-        "$ref_saved": false
-      },
-      "additionalProperties": {
-        "$ref": "#/$defs/input_value"
       }
     },
-    "work_order_ref": {
-      "description": "A work order id string, or a saved reference that resolves to one.",
-      "oneOf": [
-        {
-          "$ref": "#/$defs/saved_ref"
+    "event_group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["work_order_id", "rules"],
+      "properties": {
+        "work_order_id": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "Work order whose events.jsonl these rules read."
         },
-        {
-          "$ref": "common.schema.json#/$defs/id"
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/event_rule"
+          }
         }
-      ]
-    },
-    "task_ref": {
-      "description": "A task title, or a saved reference that resolves to a task id.",
-      "oneOf": [
-        {
-          "$ref": "#/$defs/saved_ref"
-        },
-        {
-          "type": "string",
-          "minLength": 1
-        }
-      ]
-    },
-    "task_pair": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
-      "description": "Two task references, in order.",
-      "prefixItems": [
-        {
-          "$ref": "#/$defs/task_ref"
-        },
-        {
-          "$ref": "#/$defs/task_ref"
-        }
-      ]
+      }
     },
     "event_type": {
       "type": "string",
@@ -231,148 +259,24 @@
         "cost.recorded"
       ]
     },
-    "error_code": {
+    "task_ref": {
       "type": "string",
-      "enum": [
-        "invalid_input",
-        "not_found",
-        "conflict",
-        "policy_denied",
-        "not_supported",
-        "timeout",
-        "internal"
+      "minLength": 1,
+      "description": "A task id, or a task title when it is not a task id. Resolution is in evals/case-format.md."
+    },
+    "task_pair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Two task references, in order.",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/task_ref"
+        },
+        {
+          "$ref": "#/$defs/task_ref"
+        }
       ]
-    },
-    "call": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["op", "input", "expect"],
-      "properties": {
-        "op": {
-          "type": "string",
-          "enum": [
-            "info",
-            "work_order.submit",
-            "work_order.get",
-            "work_order.run",
-            "work_order.stop",
-            "work_order.resume",
-            "task.list",
-            "task.get",
-            "events.list",
-            "merge.request",
-            "conformance.load_script",
-            "conformance.reset"
-          ]
-        },
-        "input": {
-          "$ref": "#/$defs/input_object"
-        },
-        "expect": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "Exactly one of output or error_code.",
-          "properties": {
-            "output": {
-              "description": "Expected JSON value, matched partially after normalization."
-            },
-            "error_code": {
-              "$ref": "#/$defs/error_code"
-            }
-          },
-          "oneOf": [
-            {
-              "required": ["output"]
-            },
-            {
-              "required": ["error_code"]
-            }
-          ]
-        },
-        "save": {
-          "type": "object",
-          "minProperties": 1,
-          "description": "Maps a name to a JSON Pointer into this step's raw result, before normalization.",
-          "propertyNames": {
-            "$ref": "#/$defs/saved_name"
-          },
-          "additionalProperties": {
-            "$ref": "#/$defs/json_pointer"
-          }
-        }
-      }
-    },
-    "wait": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["until", "timeout_s"],
-      "properties": {
-        "until": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["op", "input", "match"],
-          "properties": {
-            "op": {
-              "type": "string",
-              "enum": ["work_order.get", "events.list"]
-            },
-            "input": {
-              "$ref": "#/$defs/input_object"
-            },
-            "match": {
-              "type": "array",
-              "minItems": 1,
-              "description": "Field checks. The predicate holds when every check matches. This list is the until predicate in the runner specification.",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["path", "value"],
-                "properties": {
-                  "path": {
-                    "type": "array",
-                    "minItems": 1,
-                    "description": "Object-member names from the document root. Array indexes are not used.",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "value": {
-                    "description": "JSON value compared for equality at that path."
-                  }
-                }
-              }
-            }
-          }
-        },
-        "timeout_s": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "description": "Seconds, greater than zero, from the start of the wait."
-        }
-      }
-    },
-    "assert_events": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["work_order", "rules"],
-      "properties": {
-        "work_order": {
-          "$ref": "#/$defs/work_order_ref"
-        },
-        "after_seq": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Optional events.list after_seq. Omit to list every event."
-        },
-        "rules": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/event_rule"
-          }
-        }
-      }
     },
     "event_rule": {
       "description": "Exactly one of contains, not_contains, count, never_concurrent, or overlaps.",
