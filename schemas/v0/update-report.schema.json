@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schemas/v0/update-report.schema.json",
   "title": "Update report",
-  "description": "Report of one blueprint update on a factory branch. suite_before and suite_after use the manifest conformance.summary counts (passed, failed, skipped) plus the result report's interfaces array, exactly cli then http. Field rules for the manifest, the baseline, and the changes log are in docs/manifest-and-drift.md. The result report's summary and interfaces are in conformance/case-format.md section 8.",
+  "description": "Report of one blueprint update on a factory branch. suite_before and suite_after use the manifest conformance.summary counts (passed, failed, skipped). Field rules for the manifest, the baseline, and the changes log are in docs/manifest-and-drift.md. The suite summary is in evals/runner-spec.md section 7. interfaces on this report is exactly cli then http.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -29,7 +29,7 @@
     "suite_run": {
       "type": "object",
       "additionalProperties": false,
-      "description": "One full suite. summary is the manifest conformance.summary shape. interfaces is the result report's interfaces array.",
+      "description": "One full suite. summary is the manifest conformance.summary shape. interfaces is exactly cli then http.",
       "required": ["summary", "interfaces"],
       "properties": {
         "summary": {

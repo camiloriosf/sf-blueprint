@@ -1,6 +1,6 @@
 # Review lane rule map
 
-One row for each required rule in [modules/review-lane.md](../../modules/review-lane.md), in that guide's order. The verdict is kept, reworded as intent, or dropped. The skill applies the kept and reworded rows.
+One row for each required rule from the retired review-lane guide, in that guide's order. The guide is removed. The skill under `skills/review-lane/` replaces it. The verdict is kept, reworded as intent, or dropped. The skill applies the kept and reworded rows.
 
 | # | Rule | Verdict | Reason |
 | --- | --- | --- | --- |

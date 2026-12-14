@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schemas/v0/runner-config.schema.json",
   "title": "Runner configuration",
-  "description": "Configuration for the optional CLI-only eval runner. The runner is not a factory runtime. Field rules are in conformance/runner-spec.md. Paths use forward slashes and contain no backslash. A path is relative to the runner's working directory, or absolute.",
+  "description": "Configuration for the optional CLI-only eval runner. The runner is not a factory runtime. Field rules are in evals/runner-spec.md. Paths use forward slashes and contain no backslash. A path is relative to the runner's working directory, or absolute.",
   "type": "object",
   "additionalProperties": false,
   "required": ["agent", "sample_repo", "cases_dir", "caps"],

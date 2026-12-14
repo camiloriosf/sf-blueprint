@@ -27,7 +27,7 @@ The org skills repo holds the base pack and the team layers:
 | --- | --- |
 | `skills/` | Org base. One folder per base skill. |
 | `teams/<team_id>/skills/` | Team overrides and team additions only. |
-| `evals/` | Skill evals. A later change adds this folder. |
+| `evals/` | Skill evals. The case format is [evals/case-format.md](../evals/case-format.md). The cases are [evals/cases/](../evals/cases/). |
 | `change-sets/` | Pack change sets. A later change defines the files inside. |
 
 `<team_id>` is an opaque team label, such as `team-default`.

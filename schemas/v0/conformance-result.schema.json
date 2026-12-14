@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schemas/v0/conformance-result.schema.json",
   "title": "Conformance result",
-  "description": "The runner's report for one suite run of the optional CLI-only eval runner. cases has one entry per case. summary counts cases. Field rules are in conformance/runner-spec.md.",
+  "description": "The runner's report for one suite run of the optional CLI-only eval runner. cases has one entry per case. summary counts cases. Field rules are in evals/runner-spec.md.",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -2,9 +2,7 @@
 
 Prompts a team gives to an agent to install and tailor the skill pack, and the paragraph that agent copies into the installed repository.
 
-The install prompt is [install.md](install.md). The questions it asks are in [interview.md](interview.md). The paragraph it adds at the end is in [agent-instructions-snippet.md](agent-instructions-snippet.md). The update prompt is [update.md](update.md).
-
-[master-build.md](master-build.md) is superseded by [install.md](install.md). It awaits removal by the maintainer.
+The install prompt is [install.md](install.md). The questions it asks are in [interview.md](interview.md). The paragraph it adds at the end is in [agent-instructions-snippet.md](agent-instructions-snippet.md).
 
 ## How a human starts
 
@@ -37,7 +35,5 @@ Three short walks (fresh org repo, add a team, adopt an existing review step) ar
 | File | What it is |
 | --- | --- |
 | [install.md](install.md) | The install-and-tailor prompt. Guardrails first, then the install phases, adopt mode, resume, and the three dry-run walks. |
-| [interview.md](interview.md) | The setup interview. The questions and the fields they fill. |
+| [interview.md](interview.md) | Questions asked before the skill pack is installed and tailored. Answers that belong on the manifest are stored on `options`. Path owners are stored on the pointer file. |
 | [agent-instructions-snippet.md](agent-instructions-snippet.md) | The paragraph the install copies into the agent instructions file. It points at `blueprint/skills/` and `blueprint/CHANGES.md`. |
-| [update.md](update.md) | The update prompt. |
-| [master-build.md](master-build.md) | Superseded by install.md. Awaiting removal by the maintainer. |

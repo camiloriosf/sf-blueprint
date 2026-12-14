@@ -6,14 +6,13 @@ Status: v0 in progress, nothing released yet.
 
 | Folder | Purpose |
 | --- | --- |
-| prompts/ | Prompts used to build a factory, run the interview, update a factory and instruct an agent. |
-| modules/ | Guides for the factory modules. |
+| prompts/ | Prompts to install and tailor the skill pack, run the interview, and instruct an agent. |
 | schemas/ | Contract schemas. |
-| conformance/ | Interface, runner specification, case format and cases. |
 | playbook/ | Practice index and practice files. |
 | docs/ | Contracts, manifest and drift, and architecture. |
 | skills/ | The skill pack. One folder per skill. |
-| evals/ | Skill evals. Added by a later change. Until then, conformance/ holds the case material. |
+| evals/ | Skill evals: case format, cases, the sample repo, and the optional runner specification. |
+| examples/ | Optional vendor setups, outside the core, the skills, and the evals. |
 
 License: Apache-2.0 ([LICENSE](LICENSE)).
 

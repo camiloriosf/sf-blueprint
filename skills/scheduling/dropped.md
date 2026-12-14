@@ -1,6 +1,6 @@
 # Dropped and kept rules
 
-One row for each required rule in [modules/core-and-interfaces.md](../../modules/core-and-interfaces.md) and [modules/scheduler.md](../../modules/scheduler.md), in that guide's order. The number is the guide's own number. The verdict is kept, restated as intent, or dropped. The work-order skill applies the kept rows from the core guide. The scheduling skill applies the kept rows from the scheduler guide. Neither skill applies a dropped row.
+One row for each required rule from the retired core guide and the retired scheduler guide, in that guide's order. Those guides are removed. The work-order skill under `skills/work-orders/` replaces the core guide. The scheduling skill under `skills/scheduling/` replaces the scheduler guide. The number is the guide's own number. The verdict is kept, restated as intent, or dropped. The work-order skill applies the kept rows from the core guide. The scheduling skill applies the kept rows from the scheduler guide. Neither skill applies a dropped row.
 
 The guides describe a runtime this pack does not ship. A kept row is the stored-document rule. A dropped row exists only as a request binding, a status table, a conformance mode, or a binding to an outside system.
 

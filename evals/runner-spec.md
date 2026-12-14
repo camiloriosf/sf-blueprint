@@ -6,7 +6,7 @@ Every case can also be run by following the case file by hand or by any agent. T
 
 The case format defines the case file and the grade. This document says how the runner uses them. It does not define case fields. The case format is [case-format.md](case-format.md).
 
-`interface.md` is retired. It is kept only until a maintainer removes it. This runner does not follow it.
+The interface note is removed. This runner does not follow it.
 
 Configuration is [schemas/v0/runner-config.schema.json](../schemas/v0/runner-config.schema.json). The suite result is [schemas/v0/conformance-result.schema.json](../schemas/v0/conformance-result.schema.json).
 
@@ -50,7 +50,7 @@ Example configuration. It validates against the schema:
     "command": ["agent", "run"]
   },
   "sample_repo": "sample",
-  "cases_dir": "conformance/cases",
+  "cases_dir": "evals/cases",
   "caps": {
     "per_case": {
       "max_wall_minutes": 30,

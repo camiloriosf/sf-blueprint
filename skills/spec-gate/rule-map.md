@@ -1,6 +1,6 @@
 # Spec gate rule map
 
-One row for each required rule in [modules/spec-gate.md](../../modules/spec-gate.md), in that guide's order. The verdict is kept, reworded as intent, or dropped. The skill applies the kept and reworded rows. It does not apply the dropped row.
+One row for each required rule from the retired spec-gate guide, in that guide's order. The guide is removed. The skill under `skills/spec-gate/` replaces it. The verdict is kept, reworded as intent, or dropped. The skill applies the kept and reworded rows. It does not apply the dropped row.
 
 | # | Rule | Verdict | Reason |
 | --- | --- | --- | --- |

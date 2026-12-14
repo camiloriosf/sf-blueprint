@@ -4,7 +4,7 @@ A case is one JSON file. An agent runs the named skills on a sample repo, starti
 
 A reviewer grades a case without a runner by reading the files this document lists. An optional runner may apply the same checks. Grading does not merge, does not mark a change request ready, and does not push to the default branch.
 
-The files under [conformance/](../conformance/) still describe the previous case shape. This document is the skill eval shape. Those previous files are left in place.
+This document is the skill eval shape. The previous case files are removed.
 
 ## 1. Files
 
@@ -119,7 +119,7 @@ Rules read those objects. A rule does not call an operation.
 
 #### Kept and dropped rules
 
-The previous case format, [section 6](../conformance/case-format.md#6-event-assertion-rules), defined the event rules. This table keeps or drops each of them.
+The previous case format defined the event rules. This table keeps or drops each of them.
 
 | Previous rule | Decision | Reason |
 | --- | --- | --- |
@@ -232,11 +232,11 @@ Grade the finished sample repo. Do not run a runner. Do not merge.
 
 This schema and this document are part of contracts version `0.1.0`. Nothing has been released, so this shape stays on `0.1.0`. A case carries that version in `schema_version`. The starting work order or change set carries it too.
 
-The case files under `conformance/cases/` use the previous shape. They do not validate against this schema. Replacing them is a later change. Removing `conformance/` is not part of this document.
+The previous case files are removed. The cases under `evals/cases/` use this shape.
 
 ## 9. Annotated example
 
-The case `add-index-note` is documentation in this file. It is not a file under `evals/cases/`. That directory is a later change. Nothing in the case is code.
+The case `add-index-note` is documentation in this file. It is not a file under `evals/cases/`. Nothing in the case is code.
 
 It runs `work-orders`, `scheduling`, `spec-gate`, `review-lane`, and `evidence-capture` on `evals/sample-repo`. The starting work order is `wo-note`, state `submitted`, with one provided task, `task-index`, titled `Add the index note`. The first scripted invocation still reports the seeded failure `index-present`. The second reports that id as `pass`. Caps are 30 minutes, 20000 tokens, and 2 USD. The checks require the task `done`, the gate `pass`, the review `pass`, evidence `tests.failed` 0, the work order `awaiting_merge`, the run outcome `completed`, one `task.started` for that title, the event order below, no `merge.completed`, and both branch checks.
 

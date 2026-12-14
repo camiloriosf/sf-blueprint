@@ -16,7 +16,7 @@ Find drift, preserve a customization including a team override, and pin the reso
 - `blueprint/CHANGES.md`. The format is [section 5](../../docs/manifest-and-drift.md#5-changes-log-format).
 - `CHANGELOG.md` at the repository root, for released version headings, the `Contracts changed:` line, and the `### Migration notes` subsection.
 - Skill folders already present. In the code repo they live under `blueprint/skills/`. Team overrides and the org base are the layers in [docs/skill-format.md](../../docs/skill-format.md#lookup-order). This skill does not retrieve skill folders from outside the files already present.
-- Evals, when the repo has them. A later change adds the eval cases. When the repo has no evals, this skill does not invent any.
+- Evals, when the repo has them. The pack's cases are in [evals/cases/](../../evals/cases/README.md). When the repo has no evals, this skill does not invent any.
 
 The report this skill writes is [schemas/v0/update-report.schema.json](../../schemas/v0/update-report.schema.json). Three mock walks are in [dry-run.md](dry-run.md).
 
