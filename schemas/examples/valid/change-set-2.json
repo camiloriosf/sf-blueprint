@@ -1,0 +1,17 @@
+{
+  "schema_version": "0.1.0",
+  "change_set_id": "cs-2",
+  "goal": "Publish a shared library change and use it from the app.",
+  "spec_ref": "spec-2",
+  "acceptance": [
+    "The app uses the new library behavior.",
+    "Existing library callers keep working."
+  ],
+  "interface_agreements": [
+    "The library change is backward compatible."
+  ],
+  "children": ["child-1", "child-2"],
+  "extensions": {
+    "area": "shared"
+  }
+}

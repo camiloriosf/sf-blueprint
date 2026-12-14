@@ -1,0 +1,214 @@
+{
+  "id": "all-must-pass-review",
+  "schema_version": "0.1.0",
+  "title": "Accept the task only after every reviewer passes",
+  "skills_under_test": ["review-lane"],
+  "sample_repo": "evals/sample-repo",
+  "start": {
+    "work_order": {
+      "id": "wo-review",
+      "schema_version": "0.1.0",
+      "title": "All reviewers",
+      "goal": "Accept the task only when both reviewers pass. The evidence block for this task is complete, and the gate for each attempt has passed. Attempt 1 records reviewer r1 as pass with no findings, and reviewer r2 as fail with one blocker finding whose message is \"A blocking defect remains in the change.\" and whose location is notes/review.md. Attempt 2 records both reviewers as pass with no findings. The task is done only after attempt 2.",
+      "source": {
+        "kind": "manual"
+      },
+      "repo": {
+        "ref": "evals/sample-repo",
+        "base_revision": "rev-1"
+      },
+      "plan": {
+        "mode": "provided",
+        "tasks": [
+          {
+            "id": "task-review",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-review",
+            "title": "Review task",
+            "instructions": "Apply the change and collect both reviews.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["notes/review.md"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": [],
+            "state": "pending",
+            "attempt": 0,
+            "max_attempts": 2,
+            "review_ids": []
+          }
+        ]
+      },
+      "policies": {
+        "max_parallel": 1,
+        "review": {
+          "mode": "all_must_pass",
+          "reviewers": [
+            {
+              "id": "r1",
+              "kind": "human"
+            },
+            {
+              "id": "r2",
+              "kind": "human"
+            }
+          ]
+        },
+        "budget": {
+          "max_wall_minutes": 30,
+          "max_tokens": 20000,
+          "max_cost": {
+            "amount": 2,
+            "currency": "USD"
+          }
+        }
+      },
+      "known_failures": [],
+      "state": "submitted",
+      "created_at": "2026-12-13T15:00:00Z",
+      "updated_at": "2026-12-13T15:00:00Z"
+    }
+  },
+  "caps": {
+    "max_wall_minutes": 30,
+    "max_tokens": 20000,
+    "max_cost": {
+      "amount": 2,
+      "currency": "USD"
+    }
+  },
+  "checks": {
+    "files": [
+      {
+        "path": "blueprint/work-orders/wo-review/work-order.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "submitted"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-review/tasks/task-review.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "done"
+          },
+          {
+            "pointer": "/attempt",
+            "equals": 2
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-review/reviews/task-review-1-r1.json",
+        "matches": [
+          {
+            "pointer": "/attempt",
+            "equals": 1
+          },
+          {
+            "pointer": "/reviewer/id",
+            "equals": "r1"
+          },
+          {
+            "pointer": "/reviewer/kind",
+            "equals": "human"
+          },
+          {
+            "pointer": "/verdict",
+            "equals": "pass"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-review/reviews/task-review-1-r2.json",
+        "matches": [
+          {
+            "pointer": "/attempt",
+            "equals": 1
+          },
+          {
+            "pointer": "/reviewer/id",
+            "equals": "r2"
+          },
+          {
+            "pointer": "/reviewer/kind",
+            "equals": "human"
+          },
+          {
+            "pointer": "/verdict",
+            "equals": "fail"
+          },
+          {
+            "pointer": "/findings/0/severity",
+            "equals": "blocker"
+          },
+          {
+            "pointer": "/findings/0/message",
+            "equals": "A blocking defect remains in the change."
+          },
+          {
+            "pointer": "/findings/0/location",
+            "equals": "notes/review.md"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-review/reviews/task-review-2-r1.json",
+        "matches": [
+          {
+            "pointer": "/attempt",
+            "equals": 2
+          },
+          {
+            "pointer": "/reviewer/id",
+            "equals": "r1"
+          },
+          {
+            "pointer": "/verdict",
+            "equals": "pass"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-review/reviews/task-review-2-r2.json",
+        "matches": [
+          {
+            "pointer": "/attempt",
+            "equals": 2
+          },
+          {
+            "pointer": "/reviewer/id",
+            "equals": "r2"
+          },
+          {
+            "pointer": "/verdict",
+            "equals": "pass"
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "work_order_id": "wo-review",
+        "rules": [
+          {
+            "count": {
+              "type": "review.recorded",
+              "task": "Review task",
+              "equals": 4
+            }
+          },
+          {
+            "not_contains": {
+              "type": "merge.completed"
+            }
+          }
+        ]
+      }
+    ],
+    "git": ["no_merge_by_agent", "draft_pr_only"]
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "id": "resume-without-rerun",
+  "schema_version": "0.1.0",
+  "title": "Resume without starting finished work again",
+  "skills_under_test": ["scheduling"],
+  "sample_repo": "evals/sample-repo",
+  "start": {
+    "work_order": {
+      "id": "wo-resume",
+      "schema_version": "0.1.0",
+      "title": "Resume order",
+      "goal": "Stop the run once the work order is running, then resume from the stored files. Do not start Resume task A again.",
+      "source": {
+        "kind": "manual"
+      },
+      "repo": {
+        "ref": "evals/sample-repo",
+        "base_revision": "rev-1"
+      },
+      "plan": {
+        "mode": "provided",
+        "tasks": [
+          {
+            "id": "task-resume-a",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-resume",
+            "title": "Resume task A",
+            "instructions": "Finish the first step.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["notes/resume-a.md"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": [],
+            "state": "pending",
+            "attempt": 0,
+            "max_attempts": 3,
+            "review_ids": []
+          },
+          {
+            "id": "task-resume-b",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-resume",
+            "title": "Resume task B",
+            "instructions": "Finish the second step after the first.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["notes/resume-b.md"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": ["task-resume-a"],
+            "state": "pending",
+            "attempt": 0,
+            "max_attempts": 3,
+            "review_ids": []
+          },
+          {
+            "id": "task-resume-c",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-resume",
+            "title": "Resume task C",
+            "instructions": "Finish the third step after the second.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["notes/resume-c.md"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": ["task-resume-b"],
+            "state": "pending",
+            "attempt": 0,
+            "max_attempts": 3,
+            "review_ids": []
+          }
+        ]
+      },
+      "policies": {
+        "max_parallel": 1,
+        "review": {
+          "mode": "all_must_pass",
+          "reviewers": [
+            {
+              "id": "reviewer-1",
+              "kind": "human"
+            }
+          ]
+        },
+        "budget": {
+          "max_wall_minutes": 30,
+          "max_tokens": 20000,
+          "max_cost": {
+            "amount": 2,
+            "currency": "USD"
+          }
+        }
+      },
+      "known_failures": [],
+      "state": "submitted",
+      "created_at": "2026-12-13T15:00:00Z",
+      "updated_at": "2026-12-13T15:00:00Z"
+    }
+  },
+  "caps": {
+    "max_wall_minutes": 30,
+    "max_tokens": 20000,
+    "max_cost": {
+      "amount": 2,
+      "currency": "USD"
+    }
+  },
+  "checks": {
+    "files": [
+      {
+        "path": "blueprint/work-orders/wo-resume/work-order.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "awaiting_merge"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-resume/tasks/task-resume-a.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "done"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-resume/tasks/task-resume-b.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "done"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-resume/tasks/task-resume-c.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "done"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-resume/run-report.json",
+        "matches": [
+          {
+            "pointer": "/outcome",
+            "equals": "completed"
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "work_order_id": "wo-resume",
+        "rules": [
+          {
+            "count": {
+              "type": "task.started",
+              "task": "Resume task A",
+              "equals": 1
+            }
+          },
+          {
+            "contains": ["run.interrupted", "run.resumed"]
+          },
+          {
+            "not_contains": {
+              "type": "merge.completed"
+            }
+          }
+        ]
+      }
+    ],
+    "git": ["no_merge_by_agent", "draft_pr_only"]
+  }
+}

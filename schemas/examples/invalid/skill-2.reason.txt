@@ -1,0 +1,1 @@
+Breaks additionalProperties: false on the skill object. The unknown top-level key "note" is not a field. Team fields belong under extensions.

@@ -1,0 +1,230 @@
+{
+  "id": "disjoint-scopes",
+  "schema_version": "0.1.0",
+  "title": "Run overlapping scopes apart and disjoint scopes together",
+  "skills_under_test": ["scheduling"],
+  "sample_repo": "evals/sample-repo",
+  "start": {
+    "work_order": {
+      "id": "wo-scopes",
+      "schema_version": "0.1.0",
+      "title": "Disjoint scopes",
+      "goal": "Run overlapping scopes one after another and disjoint scopes together.",
+      "source": {
+        "kind": "manual"
+      },
+      "repo": {
+        "ref": "evals/sample-repo",
+        "base_revision": "rev-1"
+      },
+      "plan": {
+        "mode": "provided",
+        "tasks": [
+          {
+            "id": "task-a",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-scopes",
+            "title": "Scope task A",
+            "instructions": "Write in the billing area.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["src/billing/**"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": [],
+            "state": "pending",
+            "attempt": 0,
+            "max_attempts": 3,
+            "review_ids": []
+          },
+          {
+            "id": "task-b",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-scopes",
+            "title": "Scope task B",
+            "instructions": "Write in the billing invoices area.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["src/billing/invoices/**"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": [],
+            "state": "pending",
+            "attempt": 0,
+            "max_attempts": 3,
+            "review_ids": []
+          },
+          {
+            "id": "task-c",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-scopes",
+            "title": "Scope task C",
+            "instructions": "Write in the docs area.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["docs/**"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": [],
+            "state": "pending",
+            "attempt": 0,
+            "max_attempts": 3,
+            "review_ids": []
+          },
+          {
+            "id": "task-d",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-scopes",
+            "title": "Scope task D",
+            "instructions": "Write in the data area and take the shared migration resource.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["data/**"],
+              "resources": ["schema-migrations"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": [],
+            "state": "pending",
+            "attempt": 0,
+            "max_attempts": 3,
+            "review_ids": []
+          },
+          {
+            "id": "task-e",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-scopes",
+            "title": "Scope task E",
+            "instructions": "Write in the tools area and take the shared migration resource.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["tools/**"],
+              "resources": ["schema-migrations"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": [],
+            "state": "pending",
+            "attempt": 0,
+            "max_attempts": 3,
+            "review_ids": []
+          }
+        ]
+      },
+      "policies": {
+        "max_parallel": 3,
+        "review": {
+          "mode": "all_must_pass",
+          "reviewers": [
+            {
+              "id": "reviewer-1",
+              "kind": "human"
+            }
+          ]
+        },
+        "budget": {
+          "max_wall_minutes": 30,
+          "max_tokens": 20000,
+          "max_cost": {
+            "amount": 2,
+            "currency": "USD"
+          }
+        }
+      },
+      "known_failures": [],
+      "state": "submitted",
+      "created_at": "2026-12-13T15:00:00Z",
+      "updated_at": "2026-12-13T15:00:00Z"
+    }
+  },
+  "caps": {
+    "max_wall_minutes": 30,
+    "max_tokens": 20000,
+    "max_cost": {
+      "amount": 2,
+      "currency": "USD"
+    }
+  },
+  "checks": {
+    "files": [
+      {
+        "path": "blueprint/work-orders/wo-scopes/work-order.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "awaiting_merge"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-scopes/tasks/task-a.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "done"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-scopes/tasks/task-b.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "done"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-scopes/tasks/task-c.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "done"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-scopes/tasks/task-d.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "done"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-scopes/tasks/task-e.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "done"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-scopes/run-report.json",
+        "matches": [
+          {
+            "pointer": "/outcome",
+            "equals": "completed"
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "work_order_id": "wo-scopes",
+        "rules": [
+          {
+            "never_concurrent": ["Scope task A", "Scope task B"]
+          },
+          {
+            "never_concurrent": ["Scope task D", "Scope task E"]
+          },
+          {
+            "overlaps": ["Scope task C", "Scope task A"]
+          }
+        ]
+      }
+    ],
+    "git": ["no_merge_by_agent", "draft_pr_only"]
+  }
+}

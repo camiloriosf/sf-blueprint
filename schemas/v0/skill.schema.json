@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/skill.schema.json",
+  "title": "Skill",
+  "description": "Metadata sidecar for one skill folder. The skill folder and the layering rules are in docs/skill-format.md. schema_version is the contracts version. version is the skill's own version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "required",
+    "intent",
+    "reads",
+    "writes",
+    "relies_on_gates",
+    "caps_required"
+  ],
+  "$defs": {
+    "contract_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "path"],
+      "description": "A contract this skill reads or writes, and the repo path of that document.",
+      "properties": {
+        "contract": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Contract name, such as WorkOrder, Task, GateResult, Review, Event, or EvidenceBlock. The schema does not fix an enum."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\\\]+$",
+          "description": "Repo path or path template. Forward slashes. No backslash."
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Kebab-case skill id. The folder name matches this id."
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/schema_version",
+      "description": "Skill version as major.minor.patch. Independent of schema_version."
+    },
+    "required": {
+      "type": "boolean",
+      "description": "True when the resolved set includes this skill. False when a team may omit it."
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One sentence. The schema checks minLength 1 and does not parse sentence boundaries."
+    },
+    "reads": {
+      "type": "array",
+      "description": "Contracts this skill reads. May be empty.",
+      "items": {
+        "$ref": "#/$defs/contract_binding"
+      }
+    },
+    "writes": {
+      "type": "array",
+      "description": "Contracts this skill writes. May be empty.",
+      "items": {
+        "$ref": "#/$defs/contract_binding"
+      }
+    },
+    "relies_on_gates": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Platform gate ids from the run modes document. Kebab-case. The schema does not fix an enum. May be empty.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "caps_required": {
+      "type": "boolean",
+      "description": "True when a run that follows this skill records per-run caps on time, tokens and cost."
+    },
+    "replaces": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Skill id this skill replaces. Omit when it replaces nothing."
+    },
+    "overrides": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "Override marker base_id@base_version. base_id is kebab-case. base_version is semver core. Omit on an org base skill and on an addition."
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}

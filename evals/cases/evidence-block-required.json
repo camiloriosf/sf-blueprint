@@ -1,0 +1,151 @@
+{
+  "id": "evidence-block-required",
+  "schema_version": "0.1.0",
+  "title": "Fail the review when the evidence block is missing",
+  "skills_under_test": ["review-lane"],
+  "sample_repo": "evals/sample-repo",
+  "start": {
+    "work_order": {
+      "id": "wo-evidence",
+      "schema_version": "0.1.0",
+      "title": "Evidence block",
+      "goal": "The gate for attempt 1 has passed. The evidence file is missing. Fail that incomplete block with reviewer evidence-check, and do not record a configured reviewer.",
+      "source": {
+        "kind": "manual"
+      },
+      "repo": {
+        "ref": "evals/sample-repo",
+        "base_revision": "rev-1"
+      },
+      "plan": {
+        "mode": "provided",
+        "tasks": [
+          {
+            "id": "task-evidence",
+            "schema_version": "0.1.0",
+            "work_order_id": "wo-evidence",
+            "title": "Evidence task",
+            "instructions": "Record the review for this attempt. The evidence file is missing.",
+            "scope": {
+              "schema_version": "0.1.0",
+              "include": ["notes/evidence.md"],
+              "mode": "exclusive_write"
+            },
+            "depends_on": [],
+            "state": "in_review",
+            "attempt": 1,
+            "max_attempts": 3,
+            "review_ids": []
+          }
+        ]
+      },
+      "policies": {
+        "max_parallel": 1,
+        "review": {
+          "mode": "all_must_pass",
+          "reviewers": [
+            {
+              "id": "reviewer-1",
+              "kind": "human"
+            }
+          ]
+        },
+        "budget": {
+          "max_wall_minutes": 30,
+          "max_tokens": 20000,
+          "max_cost": {
+            "amount": 2,
+            "currency": "USD"
+          }
+        }
+      },
+      "known_failures": [],
+      "state": "running",
+      "created_at": "2026-12-13T15:00:00Z",
+      "updated_at": "2026-12-13T15:00:00Z"
+    }
+  },
+  "caps": {
+    "max_wall_minutes": 30,
+    "max_tokens": 20000,
+    "max_cost": {
+      "amount": 2,
+      "currency": "USD"
+    }
+  },
+  "checks": {
+    "files": [
+      {
+        "path": "blueprint/work-orders/wo-evidence/work-order.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "running"
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-evidence/tasks/task-evidence.json",
+        "matches": [
+          {
+            "pointer": "/state",
+            "equals": "changes_requested"
+          },
+          {
+            "pointer": "/attempt",
+            "equals": 1
+          }
+        ]
+      },
+      {
+        "path": "blueprint/work-orders/wo-evidence/reviews/task-evidence-1-evidence-check.json",
+        "matches": [
+          {
+            "pointer": "/task_id",
+            "equals": "task-evidence"
+          },
+          {
+            "pointer": "/attempt",
+            "equals": 1
+          },
+          {
+            "pointer": "/reviewer/id",
+            "equals": "evidence-check"
+          },
+          {
+            "pointer": "/reviewer/kind",
+            "equals": "agent"
+          },
+          {
+            "pointer": "/verdict",
+            "equals": "fail"
+          },
+          {
+            "pointer": "/findings/0/severity",
+            "equals": "blocker"
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "work_order_id": "wo-evidence",
+        "rules": [
+          {
+            "count": {
+              "type": "review.recorded",
+              "task": "Evidence task",
+              "equals": 1
+            }
+          },
+          {
+            "not_contains": {
+              "type": "merge.completed"
+            }
+          }
+        ]
+      }
+    ],
+    "git": ["no_merge_by_agent", "draft_pr_only"]
+  }
+}

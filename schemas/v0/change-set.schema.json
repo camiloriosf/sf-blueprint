@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/change-set.schema.json",
+  "title": "ChangeSet",
+  "description": "Parent record for one multi-repo change. The file is change-sets/<change_set_id>/change-set.json in the org skills repo. Field rules are in docs/change-sets.md. schema_version is the contracts version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "change_set_id",
+    "goal",
+    "spec_ref",
+    "acceptance",
+    "interface_agreements",
+    "children"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "change_set_id": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Id of this change set. The parent directory name is this id."
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "description": "What the change set is for."
+    },
+    "spec_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque reference to the spec. Not an id. The schema does not interpret it."
+    },
+    "acceptance": {
+      "type": "array",
+      "description": "Acceptance criteria in plain words. May be empty. The schema does not judge whether the list is complete.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "interface_agreements": {
+      "type": "array",
+      "description": "How the producer change is safe for the consumer: backward compatible, behind a feature flag, or a versioned API, as agreed in the spec. Plain words. May be empty. The schema does not check the wording.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "children": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Child work order refs. Each item is a child id. May be empty. The schema does not check that a child file exists.",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}

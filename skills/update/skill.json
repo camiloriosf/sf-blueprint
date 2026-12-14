@@ -1,0 +1,57 @@
+{
+  "schema_version": "0.1.0",
+  "id": "update",
+  "version": "1.0.0",
+  "required": true,
+  "intent": "Find drift, preserve a customization including a team override, and pin the resolved skill set into the code repo on a draft PR.",
+  "reads": [
+    {
+      "contract": "Manifest",
+      "path": "blueprint/manifest.json"
+    },
+    {
+      "contract": "Pointer",
+      "path": "blueprint/pointer.json"
+    },
+    {
+      "contract": "ChangesLog",
+      "path": "blueprint/CHANGES.md"
+    },
+    {
+      "contract": "Changelog",
+      "path": "CHANGELOG.md"
+    },
+    {
+      "contract": "Skill",
+      "path": "blueprint/skills/{skill_id}/skill.json"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "UpdateReport",
+      "path": "blueprint/reports/update-{from_version}-to-{to_version}-{date}.json"
+    },
+    {
+      "contract": "UpdateReport",
+      "path": "blueprint/reports/update-{from_version}-to-{to_version}-{date}.md"
+    },
+    {
+      "contract": "Manifest",
+      "path": "blueprint/manifest.json"
+    },
+    {
+      "contract": "ChangesLog",
+      "path": "blueprint/CHANGES.md"
+    },
+    {
+      "contract": "Skill",
+      "path": "blueprint/skills/{skill_id}/skill.json"
+    },
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    }
+  ],
+  "relies_on_gates": ["human-only-merge"],
+  "caps_required": true
+}

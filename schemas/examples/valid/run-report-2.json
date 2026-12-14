@@ -1,0 +1,25 @@
+{
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-2",
+  "caps": {
+    "max_wall_minutes": 60,
+    "max_tokens": 100000,
+    "max_cost": {
+      "amount": 10,
+      "currency": "USD"
+    }
+  },
+  "actuals": {
+    "wall_minutes": 60,
+    "tokens": 8000,
+    "cost": {
+      "amount": 1.5,
+      "currency": "USD"
+    }
+  },
+  "outcome": "stopped_by_cap",
+  "stopped_by_cap": "max_wall_minutes",
+  "extensions": {
+    "team_tag": "billing"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-1",
+  "task_id": "task-2",
+  "summary": "The open count ignores archived rows so the total matches the list.",
+  "criteria": [
+    {
+      "id": "ac-count",
+      "text": "The open count excludes archived rows.",
+      "result": "pass",
+      "proof": []
+    }
+  ],
+  "tests": {
+    "passed": 3,
+    "failed": 0,
+    "new_failures": [],
+    "known_failures_still_failing": []
+  },
+  "risks": [],
+  "not_verified": [],
+  "ladder": {
+    "level": "test_output",
+    "why_not_higher": "The change has no visible surface. Test output is the highest level available."
+  }
+}

@@ -1,0 +1,14 @@
+# Review lane rule map
+
+One row for each required rule from the retired review-lane guide, in that guide's order. The guide is removed. The skill under `skills/review-lane/` replaces it. The verdict is kept, reworded as intent, or dropped. The skill applies the kept and reworded rows.
+
+| # | Rule | Verdict | Reason |
+| --- | --- | --- | --- |
+| 1 | Run only after the spec gate has reported `pass` for that attempt. | reworded as intent | The skill reads the stored GateResult for the attempt and writes no Review when that file is missing or `status` is not `pass`. It does not read a scripted attempt list. |
+| 2 | Record one Review for each configured reviewer on each attempt that reaches review. | kept | One file per configured reviewer, named with that reviewer's id. The evidence precondition can stop the attempt before those reviewers run. An attempt stopped there has not reached the configured reviewers, so this row still holds for an attempt that does. |
+| 3 | Accept the task's review only when every configured reviewer has a Review with `verdict` `pass` for the latest attempt. The mode is `all_must_pass`. | kept | This matches [contracts section 4.2](../../docs/contracts.md#42-review). |
+| 4 | When a configured reviewer has `verdict` `fail` on the attempt, treat that attempt's review as not passed, and do not leave the task `done`. While `attempt` is below `max_attempts`, another attempt follows. This skill does not append `task.started`. | reworded as intent | The task `state` is `changes_requested`. This skill does not start the next attempt and does not append `task.started`. The fix-loop skill starts it while attempts remain under the cap that skill states. |
+| 5 | Store the verdict and the findings supplied for that reviewer on that attempt. | kept | `findings` may be empty for either verdict. The schema does not require a finding when `verdict` is `fail`. |
+| 6 | Append `review.recorded` once per stored Review, with `task_id` set. `data.review_id` is the review id and `data.verdict` is `pass` or `fail`. | kept | This matches [contracts section 4.3](../../docs/contracts.md#43-events). `actor` uses that reviewer's `kind` and `id`. |
+| 7 | Do not require `model_ref`. | kept | A missing label is not a rejection. The skill does not interpret the label. When the environment can assign it, the practice is one configured reviewer on a different model from the other reviewers. When it cannot, the skill notes that on a Review. The note does not by itself fail the verdict. |
+| 8 | When every configured reviewer has `verdict` `pass` on the latest attempt, leave the task able to reach `done`. The work order can then leave `running`. | reworded as intent | The skill sets the task `state` to `done`. It does not move the work order to `awaiting_merge`. It does not merge. The platform gate is `human-only-merge`. |

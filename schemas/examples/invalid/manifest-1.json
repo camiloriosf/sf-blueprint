@@ -2,15 +2,16 @@
   "schema_version": "0.1.0",
   "blueprint_version": "0.1.0",
   "contracts_version": "0.1.0",
+  "pack_version": "1.0.0",
+  "pointer": "blueprint/pointer.json",
   "options": {},
-  "modules": [
+  "skills": [
     {
-      "name": "scheduler",
+      "id": "example-skill",
+      "version": "1.0.0",
+      "layer": "org",
       "required": true,
-      "origin": "built",
-      "paths": ["modules/scheduler/**"],
-      "build_progress": "passing",
-      "blueprint_version": "0.1.0"
+      "paths": ["blueprint/skills/example-skill/**"]
     }
   ],
   "history": [

@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/readiness-report.schema.json",
+  "title": "ReadinessReport",
+  "description": "Whether a repo can produce real evidence on its own. The file is blueprint/readiness-report.json. The checks, the ladder, and the one draft fix are in skills/evidence-readiness-audit/SKILL.md. Ladder names match docs/evidence.md. schema_version is the contracts version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "repo",
+    "audited_at",
+    "checks",
+    "evidence_types"
+  ],
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\\\]+$",
+      "description": "Repo path or other opaque reference. A path uses forward slashes. No backslash. The schema does not interpret it."
+    },
+    "ladder_level": {
+      "type": "string",
+      "enum": ["video", "screenshots", "traces_logs", "test_output", "text"],
+      "description": "Ladder level. Highest first: video, screenshots, traces_logs, test_output, text."
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One readiness check. result is pass, partial, or fail. reason is required for every result.",
+      "required": ["id", "result", "reason"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "app-starts-headless",
+            "mock-data-and-accounts",
+            "services-stubbable",
+            "ui-drivable-and-recordable",
+            "end-to-end-trace",
+            "cross-repo-run"
+          ]
+        },
+        "result": {
+          "type": "string",
+          "enum": ["pass", "partial", "fail"]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why this check passed, partly passed, or failed."
+        }
+      }
+    },
+    "evidence_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One evidence type. highest_level_reachable is the highest ladder level this type can be produced at now. blocking_gap is why a higher level is not reachable. Omit blocking_gap when nothing blocks a higher level.",
+      "required": ["type", "highest_level_reachable"],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/ladder_level"
+        },
+        "highest_level_reachable": {
+          "$ref": "#/$defs/ladder_level"
+        },
+        "blocking_gap": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why this evidence type cannot reach a higher ladder level. Omit when nothing blocks a higher level."
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "repo": {
+      "$ref": "#/$defs/ref",
+      "description": "Opaque reference to the repo that was audited. The schema does not interpret it."
+    },
+    "audited_at": {
+      "$ref": "common.schema.json#/$defs/timestamp",
+      "description": "When this audit was recorded. RFC 3339 date-time with a timezone offset."
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "description": "The six checks, one of each id. Order is not significant.",
+      "items": {
+        "$ref": "#/$defs/check"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "app-starts-headless"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "mock-data-and-accounts"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "services-stubbable"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "ui-drivable-and-recordable"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "end-to-end-trace"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "cross-repo-run"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "evidence_types": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "description": "The five evidence types, one of each. Order is not significant. The level enum is the ladder enum.",
+      "items": {
+        "$ref": "#/$defs/evidence_type"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "const": "video"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "const": "screenshots"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "const": "traces_logs"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "const": "test_output"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fix_pr": {
+      "$ref": "#/$defs/ref",
+      "description": "Ref to the one draft PR opened for this audit run. Omit when no draft was opened."
+    },
+    "blocked": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Present when this run could not open a draft PR. reason is why. Omit when a draft was opened or when no draft was needed.",
+      "required": ["reason"],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why this run could not open a draft PR."
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}

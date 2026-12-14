@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.1.0",
+  "id": "intake_notes",
+  "version": "1.0.0",
+  "required": true,
+  "intent": "Record the incoming request as a work order before any other skill runs.",
+  "reads": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    }
+  ],
+  "relies_on_gates": [
+    "required-checks"
+  ],
+  "caps_required": true
+}

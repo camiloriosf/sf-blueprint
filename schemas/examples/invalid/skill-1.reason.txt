@@ -1,0 +1,1 @@
+Breaks the id pattern ^[a-z0-9]+(-[a-z0-9]+)*$. id is "intake_notes", which is not kebab-case because it contains an underscore.

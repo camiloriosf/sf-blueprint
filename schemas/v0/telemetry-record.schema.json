@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/telemetry-record.schema.json",
+  "title": "TelemetryRecord",
+  "description": "One usage record for an agent call or a run step. The file is blueprint/work-orders/<work_order_id>/telemetry.jsonl, one JSON record per line. task_id is set when the call or step belongs to a task and omitted otherwise. tokens is omitted when the call did not report a count. cost reuses the shared cost shape; an empty object is valid. The record stores no prompt text and no reply text. schema_version is the contracts version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "work_order_id",
+    "time",
+    "cost",
+    "outcome"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "work_order_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "time": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Token count for this call or step. Omit when the call did not report one. Do not store 0 in place of a missing count."
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/cost"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["completed", "failed", "blocked"],
+      "description": "How this call or step ended. Run-level outcomes stay on the run report."
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}

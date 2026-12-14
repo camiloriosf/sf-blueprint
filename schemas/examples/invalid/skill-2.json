@@ -1,0 +1,29 @@
+{
+  "schema_version": "0.1.0",
+  "id": "review-notes",
+  "version": "1.4.0",
+  "required": false,
+  "intent": "Record review notes for one team without changing the org base skill.",
+  "reads": [
+    {
+      "contract": "Review",
+      "path": "blueprint/work-orders/{work_order_id}/reviews/{task_id}-{attempt}-{reviewer_id}.json"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "Review",
+      "path": "blueprint/work-orders/{work_order_id}/reviews/{task_id}-{attempt}-{reviewer_id}.json"
+    }
+  ],
+  "relies_on_gates": [
+    "evidence-block-present",
+    "human-only-merge"
+  ],
+  "caps_required": false,
+  "overrides": "review-notes@1.2.0",
+  "note": "not a field",
+  "extensions": {
+    "team_id": "team-default"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": "0.1.0",
+  "id": "router",
+  "version": "1.0.0",
+  "required": true,
+  "intent": "Route each task to the skills of the teams that own the paths the task touches.",
+  "reads": [
+    {
+      "contract": "Pointer",
+      "path": "blueprint/pointer.json"
+    },
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "Routing",
+      "path": "blueprint/work-orders/{work_order_id}/routing.json"
+    },
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    }
+  ],
+  "relies_on_gates": [],
+  "caps_required": true
+}

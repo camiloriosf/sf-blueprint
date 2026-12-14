@@ -1,0 +1,1 @@
+Breaks the rule that blocked_reason is required when state is blocked. state is "blocked" and blocked_reason is absent.

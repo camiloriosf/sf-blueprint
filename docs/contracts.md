@@ -11,6 +11,9 @@ Reference for the v0 contracts: WorkOrder, Task, Scope, GateResult, Review, and 
 | GateResult | [schemas/v0/gate-result.schema.json](../schemas/v0/gate-result.schema.json) |
 | Review | [schemas/v0/review.schema.json](../schemas/v0/review.schema.json) |
 | Event | [schemas/v0/event.schema.json](../schemas/v0/event.schema.json) |
+| EvidenceBlock | [schemas/v0/evidence-block.schema.json](../schemas/v0/evidence-block.schema.json) |
+| ChangeSet | [schemas/v0/change-set.schema.json](../schemas/v0/change-set.schema.json) |
+| ChildWorkOrder | [schemas/v0/child-work-order.schema.json](../schemas/v0/child-work-order.schema.json) |
 
 `common.schema.json` is not a document. Do not validate a WorkOrder, Task, Scope, GateResult, Review, or Event against it.
 

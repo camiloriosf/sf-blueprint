@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/run-report.schema.json",
+  "title": "RunReport",
+  "description": "Caps and actuals for one run of one work order. The three caps are copied from options.policies.budget on blueprint/manifest.json. The file is blueprint/work-orders/<work_order_id>/run-report.json. Field rules for a run are in skills/scheduling/SKILL.md. schema_version is the contracts version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "work_order_id",
+    "caps",
+    "actuals",
+    "outcome"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "work_order_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "caps": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Ceilings for this run. All three are required on the report. They come from the manifest budget. An empty object is not a report.",
+      "required": ["max_wall_minutes", "max_tokens", "max_cost"],
+      "properties": {
+        "max_wall_minutes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ceiling on elapsed minutes."
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ceiling on tokens."
+        },
+        "max_cost": {
+          "$ref": "common.schema.json#/$defs/money"
+        }
+      }
+    },
+    "actuals": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What this run used. Each figure is zero or greater.",
+      "required": ["wall_minutes", "tokens", "cost"],
+      "properties": {
+        "wall_minutes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Elapsed minutes of this run."
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Tokens counted for this run."
+        },
+        "cost": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/money"
+            }
+          ],
+          "properties": {
+            "amount": {
+              "minimum": 0
+            }
+          },
+          "description": "Spend for this run. amount is zero or greater. currency is the money shape from the shared definitions."
+        }
+      }
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["completed", "blocked", "failed", "stopped_by_cap", "interrupted"],
+      "description": "How this run ended. stopped_by_cap means a ceiling ended it. interrupted means the run was stopped and can resume."
+    },
+    "stopped_by_cap": {
+      "type": "string",
+      "enum": ["max_wall_minutes", "max_tokens", "max_cost"],
+      "description": "Which ceiling ended the run. Present when outcome is stopped_by_cap. Omit otherwise."
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  }
+}

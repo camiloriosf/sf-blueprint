@@ -1,0 +1,41 @@
+{
+  "schema_version": "0.1.0",
+  "id": "spec-gate",
+  "version": "1.0.0",
+  "required": true,
+  "intent": "Gate work on the spec and keep known failures from growing.",
+  "reads": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    },
+    {
+      "contract": "Event",
+      "path": "blueprint/work-orders/{work_order_id}/events.jsonl"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "GateResult",
+      "path": "blueprint/work-orders/{work_order_id}/gate-results/{task_id}-{attempt}.json"
+    },
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    },
+    {
+      "contract": "Event",
+      "path": "blueprint/work-orders/{work_order_id}/events.jsonl"
+    }
+  ],
+  "relies_on_gates": [],
+  "caps_required": true
+}

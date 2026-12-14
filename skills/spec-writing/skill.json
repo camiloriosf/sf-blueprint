@@ -1,0 +1,25 @@
+{
+  "schema_version": "0.1.0",
+  "id": "spec-writing",
+  "version": "1.0.0",
+  "required": true,
+  "intent": "Write the spec and its acceptance checks before implementation.",
+  "reads": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    }
+  ],
+  "relies_on_gates": [],
+  "caps_required": true
+}

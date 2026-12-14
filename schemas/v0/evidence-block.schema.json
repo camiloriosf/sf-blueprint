@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/evidence-block.schema.json",
+  "title": "EvidenceBlock",
+  "description": "The evidence record for one task. Field rules, the ladder, the completeness rule, and the Markdown rendering are in docs/evidence.md. schema_version is the contracts version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "work_order_id",
+    "task_id",
+    "summary",
+    "criteria",
+    "tests",
+    "risks",
+    "not_verified",
+    "ladder"
+  ],
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\\\]+$",
+      "description": "Repo path or URL. A path uses forward slashes. No backslash."
+    },
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One acceptance criterion and how it was checked.",
+      "required": ["id", "text", "result", "proof"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The criterion in plain words."
+        },
+        "result": {
+          "type": "string",
+          "enum": ["pass", "fail", "not_verified"]
+        },
+        "proof": {
+          "type": "array",
+          "description": "Repo paths or URLs. May be empty unless result is pass.",
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "description": "A criterion whose result is pass has at least one proof.",
+          "if": {
+            "properties": {
+              "result": {
+                "const": "pass"
+              }
+            },
+            "required": ["result"]
+          },
+          "then": {
+            "properties": {
+              "proof": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "work_order_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What changed and why, in plain words."
+    },
+    "criteria": {
+      "type": "array",
+      "description": "Acceptance criteria for this task. May be empty. The schema does not check that the list matches the task.",
+      "items": {
+        "$ref": "#/$defs/criterion"
+      }
+    },
+    "visual": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Present when the change is visible. Before and after are lists of refs. clip is optional.",
+      "required": ["before", "after"],
+      "properties": {
+        "before": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "clip": {
+          "$ref": "#/$defs/ref"
+        }
+      }
+    },
+    "tests": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Check counts and the GateResult id lists. passed and failed are counts. new_failures and known_failures_still_failing use the GateResult field names and item type.",
+      "required": [
+        "passed",
+        "failed",
+        "new_failures",
+        "known_failures_still_failing"
+      ],
+      "properties": {
+        "passed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many checks passed."
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many checks failed. The schema does not compare this count with the id lists."
+        },
+        "new_failures": {
+          "type": "array",
+          "description": "Test ids that failed and were not known failures. May be empty. Same item type as GateResult new_failures.",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "known_failures_still_failing": {
+          "type": "array",
+          "description": "Known failures that failed again. May be empty. Same item type as GateResult known_failures_still_failing.",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        }
+      }
+    },
+    "evals": {
+      "type": "array",
+      "description": "Refs to eval summaries. May be empty when present.",
+      "items": {
+        "$ref": "#/$defs/ref"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "description": "Risks, in plain words. May be empty.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "not_verified": {
+      "type": "array",
+      "description": "What was not verified, in plain words. May be empty.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "ladder": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How far evidence capture climbed. level order, highest first: video, screenshots, traces_logs, test_output, text.",
+      "required": ["level", "why_not_higher"],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": ["video", "screenshots", "traces_logs", "test_output", "text"]
+        },
+        "why_not_higher": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why capture stopped at this level. Required at every level, including video."
+        },
+        "readiness_fix": {
+          "$ref": "#/$defs/ref",
+          "description": "Optional ref to a note on what would raise the level."
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "allOf": [
+    {
+      "description": "When visual is present, the change is visible, so ladder.level is video or screenshots.",
+      "if": {
+        "required": ["visual"]
+      },
+      "then": {
+        "properties": {
+          "ladder": {
+            "properties": {
+              "level": {
+                "enum": ["video", "screenshots"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Breaks additionalProperties: false on the telemetry record. The unknown top-level key "prompt" is not a field. The record stores no prompt text and no reply text.

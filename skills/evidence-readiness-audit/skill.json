@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.1.0",
+  "id": "evidence-readiness-audit",
+  "version": "1.0.0",
+  "required": true,
+  "intent": "Check whether an agent can produce real evidence alone, report each evidence type, and propose the fixes as one draft PR.",
+  "reads": [
+    {
+      "contract": "ReadinessReport",
+      "path": "blueprint/readiness-report.json"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "ReadinessReport",
+      "path": "blueprint/readiness-report.json"
+    }
+  ],
+  "relies_on_gates": ["human-only-merge"],
+  "caps_required": true
+}

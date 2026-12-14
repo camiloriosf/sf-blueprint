@@ -1,0 +1,45 @@
+{
+  "schema_version": "0.1.0",
+  "id": "work-orders",
+  "version": "1.0.0",
+  "required": true,
+  "intent": "Keep work-order state in repo files on the work branch.",
+  "reads": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    },
+    {
+      "contract": "GateResult",
+      "path": "blueprint/work-orders/{work_order_id}/gate-results/{task_id}-{attempt}.json"
+    },
+    {
+      "contract": "Review",
+      "path": "blueprint/work-orders/{work_order_id}/reviews/{task_id}-{attempt}-{reviewer_id}.json"
+    },
+    {
+      "contract": "Event",
+      "path": "blueprint/work-orders/{work_order_id}/events.jsonl"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    },
+    {
+      "contract": "Event",
+      "path": "blueprint/work-orders/{work_order_id}/events.jsonl"
+    }
+  ],
+  "relies_on_gates": ["human-only-merge"],
+  "caps_required": true
+}

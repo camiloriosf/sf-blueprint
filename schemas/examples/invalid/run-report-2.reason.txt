@@ -1,0 +1,1 @@
+Breaks minimum 0 on actuals.wall_minutes. The value -1 is below that minimum.

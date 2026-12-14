@@ -1,0 +1,9 @@
+{
+  "schema_version": "0.1.0",
+  "id": "child-2",
+  "change_set_id": "cs-2",
+  "repo": "repo-2",
+  "work_order_id": "wo-2",
+  "depends_on": ["child-1"],
+  "state": "blocked"
+}

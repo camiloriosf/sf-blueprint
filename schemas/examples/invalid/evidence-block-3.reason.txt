@@ -1,0 +1,1 @@
+Breaks the if/then rule that a present visual object requires ladder.level "video" or "screenshots". visual is present and ladder.level is "text".

@@ -2,24 +2,24 @@
   "schema_version": "0.1.0",
   "blueprint_version": "0.1.0",
   "contracts_version": "0.1.0",
+  "pack_version": "1.2.0",
+  "pointer": "blueprint/pointer.json",
   "options": {
     "harness": "team-default",
     "models": {
       "builder": "team-default",
       "reviewers": ["team-default", "team-second"]
     },
-    "implementation_language": "team-default",
-    "runner_language": "team-default",
     "repo_host": "team-default",
     "tracker": "team-default",
     "ci": "team-default",
-    "storage": "team-default",
-    "modules": [
-      "core-and-interfaces",
-      "scheduler",
-      "spec-gate",
-      "review-lane"
-    ],
+    "org_repo": "org-skills-1",
+    "team": "team-default",
+    "run_modes": ["local", "cloud"],
+    "evidence": {
+      "minimum_level": "video",
+      "video_for_end_to_end": true
+    },
     "policies": {
       "max_parallel": 2,
       "reviewers": 2,
@@ -39,46 +39,28 @@
       "agent_instructions_file": "agent-instructions.md"
     }
   },
-  "modules": [
+  "skills": [
     {
-      "name": "core-and-interfaces",
+      "id": "intake",
+      "version": "1.0.0",
+      "layer": "org",
       "required": true,
-      "origin": "built",
-      "paths": ["modules/core-and-interfaces/**"],
-      "build_progress": "passing",
-      "blueprint_version": "0.2.0"
+      "paths": ["blueprint/skills/intake/**"]
     },
     {
-      "name": "scheduler",
+      "id": "example-skill",
+      "version": "1.1.0",
+      "layer": "team",
+      "overrides": "example-skill@1.0.0",
       "required": true,
-      "origin": "adopted",
-      "paths": ["modules/scheduler/**"],
-      "build_progress": "passing",
-      "blueprint_version": "0.1.0"
+      "paths": ["blueprint/skills/example-skill/**"]
     },
     {
-      "name": "spec-gate",
-      "required": true,
-      "origin": "built",
-      "paths": ["modules/spec-gate/**"],
-      "build_progress": "passing",
-      "blueprint_version": "0.1.0"
-    },
-    {
-      "name": "review-lane",
-      "required": true,
-      "origin": "built",
-      "paths": ["modules/review-lane/**"],
-      "build_progress": "passing",
-      "blueprint_version": "0.1.0"
-    },
-    {
-      "name": "planner",
+      "id": "local-notes",
+      "version": "1.0.0",
+      "layer": "repo",
       "required": false,
-      "origin": "built",
-      "paths": [],
-      "build_progress": "skipped",
-      "blueprint_version": "0.1.0"
+      "paths": []
     }
   ],
   "conformance": {
@@ -88,33 +70,24 @@
       "failed": 1,
       "skipped": 1
     },
-    "failing_cases": ["known-failure-ratchet"],
-    "interfaces": ["cli"]
+    "failing_cases": ["known-failure-ratchet"]
   },
   "baseline": {
     "revision": "rev-2",
     "recorded_at": "2026-12-14T16:00:00Z",
-    "modules": {
-      "core-and-interfaces": {
+    "skills": {
+      "intake": {
         "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "files": {}
       },
-      "scheduler": {
-        "hash": "0be9ba4df9f80d1f870f1828fb899c555ecdd214ea4264ca7f5c4d8207fc347b",
+      "example-skill": {
+        "hash": "44a6e46e0c3770773cb7bf6f4734c863744a3f4de3996f7d99c04c9ea3f8ca28",
         "files": {
-          "modules/scheduler/a.txt": "e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee",
-          "modules/scheduler/b.txt": "ae9a6306a205417afddd14316cc1d0d5e04a98f1be10865dce643925ee070ce2"
+          "blueprint/skills/example-skill/a.txt": "e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee",
+          "blueprint/skills/example-skill/b.txt": "ae9a6306a205417afddd14316cc1d0d5e04a98f1be10865dce643925ee070ce2"
         }
       },
-      "spec-gate": {
-        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "files": {}
-      },
-      "review-lane": {
-        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "files": {}
-      },
-      "planner": {
+      "local-notes": {
         "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "files": {}
       }
@@ -136,6 +109,6 @@
     }
   ],
   "extensions": {
-    "team_note": "scheduler kept as adopted"
+    "team_note": "example-skill kept as a team override"
   }
 }
