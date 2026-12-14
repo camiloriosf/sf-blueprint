@@ -1,0 +1,41 @@
+{
+  "schema_version": "0.1.0",
+  "id": "evidence-capture",
+  "version": "1.0.0",
+  "required": true,
+  "intent": "Record the strongest evidence a change allows and fill the evidence block on the draft PR.",
+  "reads": [
+    {
+      "contract": "ReadinessReport",
+      "path": "blueprint/readiness-report.json"
+    },
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    },
+    {
+      "contract": "Task",
+      "path": "blueprint/work-orders/{work_order_id}/tasks/{task_id}.json"
+    },
+    {
+      "contract": "GateResult",
+      "path": "blueprint/work-orders/{work_order_id}/gate-results/{task_id}-{attempt}.json"
+    },
+    {
+      "contract": "Manifest",
+      "path": "blueprint/manifest.json"
+    }
+  ],
+  "writes": [
+    {
+      "contract": "EvidenceBlock",
+      "path": "blueprint/work-orders/{work_order_id}/evidence/{task_id}.json"
+    },
+    {
+      "contract": "WorkOrder",
+      "path": "blueprint/work-orders/{work_order_id}/work-order.json"
+    }
+  ],
+  "relies_on_gates": ["evidence-block-present", "human-only-merge"],
+  "caps_required": true
+}

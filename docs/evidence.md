@@ -10,7 +10,7 @@ Dialect: JSON Schema 2020-12 (`https://json-schema.org/draft/2020-12/schema`). `
 
 The rendered Markdown in a PR body is derived from the JSON. It is not edited by hand. The rendered section is part of the draft PR body. A human merges.
 
-Later skills fill this block and audit it.
+The [evidence capture skill](../skills/evidence-capture/SKILL.md) fills this block. The [readiness audit](../skills/evidence-readiness-audit/SKILL.md) checks whether a repo can produce evidence. It does not fill the block.
 
 ## Field reference
 
@@ -90,6 +90,136 @@ Highest first. Capture climbs this order and stops at the highest level it reach
 | 5 | `text` | Words only. Lowest level. |
 
 `why_not_higher` is required at every level. Below `video`, it states why capture stopped. A visible change does not stop at `text`, `test_output`, or `traces_logs`.
+
+## Change types
+
+The evidence capture skill applies this table. The skill is [skills/evidence-capture/SKILL.md](../skills/evidence-capture/SKILL.md). It reads the readiness report and the change, then records the strongest level the table, the ladder, and the readiness ceiling allow.
+
+| Change type | Target level | Fallback |
+| --- | --- | --- |
+| Visible UI change | `screenshots`. `video` when the change is an end-to-end flow. | `screenshots`. A visible change does not fall below `screenshots`. |
+| Backend module feeding the UI | `video`. A short captioned record of the request, the backend log, the stored data, and the rendered UI. | `traces_logs` |
+| API | `traces_logs`. Recorded requests and responses. | `test_output` |
+| Command-line tool | `video`. A terminal recording. | `test_output` |
+| Data change | `test_output`. A before and after diff of the stored data. | `text` |
+| Other | `test_output` | `text`. `why_not_higher` says why. |
+
+The target is the level capture tries first. The fallback is the next level when that artifact was not kept. An API row names `traces_logs` and no separate fallback word, so the fallback is the next lower ladder level, `test_output`. A data change names the diff and `test_output`, so `test_output` is the target and `text` is the fallback. A terminal recording is a moving record, so the command-line target is `video`.
+
+A backend module that feeds a rendered UI is also a visible change. When the captioned record is not produced and still pictures of that UI were kept, the level on the block is `screenshots`, and `why_not_higher` says the captioned record was not produced. The `traces_logs` fallback is the level when neither the captioned record nor still pictures were kept. `visual` is present only at `video` or `screenshots`.
+
+Capture records only artifacts it kept. When a visible change yields no still picture, the block omits `visual` and `ladder.level` is the highest level that was kept. `why_not_higher` says the visible change did not reach `screenshots`. The completeness rule below still applies.
+
+`ladder.readiness_fix`, when set, is the readiness report `fix_pr`. Omit it when the target level was reached or when the report has no `fix_pr`.
+
+## Traced examples
+
+Mock ids only. Each trace ends in a complete evidence block. The JSON is the block.
+
+### Visible UI change reaching screenshots
+
+The change adds a status label on a list. The change type is a visible UI change. It is not an end-to-end flow, so the target is `screenshots` and the fallback is `screenshots`.
+
+The readiness report passes, and still pictures are reachable. Capture stores a still picture from before the change and a still picture from after. It does not store a moving record. Before saving, it checks those pictures for a secret or real user data. They show mock labels only, so both are kept.
+
+The level reached is `screenshots`. `why_not_higher` says this is a static label, not an end-to-end flow. `readiness_fix` is omitted. `visual` is present, so the level is one of the two the schema allows with `visual`. The block file is `blueprint/work-orders/wo-1/evidence/task-1.json`.
+
+```json
+{
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-1",
+  "task_id": "task-1",
+  "summary": "The list shows a status label so a reader can see which items are done.",
+  "criteria": [
+    {
+      "id": "ac-label",
+      "text": "The status label is visible on the list.",
+      "result": "pass",
+      "proof": [
+        "blueprint/work-orders/wo-1/evidence/task-1/after-list.md"
+      ]
+    }
+  ],
+  "visual": {
+    "before": [
+      "blueprint/work-orders/wo-1/evidence/task-1/before-list.md"
+    ],
+    "after": [
+      "blueprint/work-orders/wo-1/evidence/task-1/after-list.md"
+    ]
+  },
+  "tests": {
+    "passed": 4,
+    "failed": 0,
+    "new_failures": [],
+    "known_failures_still_failing": []
+  },
+  "risks": [
+    "The label is easy to miss on a narrow layout."
+  ],
+  "not_verified": [
+    "Keyboard order of the list was not checked."
+  ],
+  "ladder": {
+    "level": "screenshots",
+    "why_not_higher": "The change is a static list label, not an end-to-end flow, so the ladder stops at screenshots."
+  }
+}
+```
+
+Key fields: `visual.before`, `visual.after`, no `visual.clip`, `ladder.level` `screenshots`, `ladder.why_not_higher`, no `ladder.readiness_fix`. The passing criterion has one proof. This document is the same shape as [evidence-block-1.json](../schemas/examples/valid/evidence-block-1.json).
+
+### Backend-to-UI flow reaching video
+
+The change takes a request, writes a stored record, and shows that record on a list. The change type is a backend module feeding the UI. The target is `video`. The fallback would be `traces_logs` only if the moving record and the still pictures were both dropped.
+
+The readiness report passes, and `video` is reachable. Capture stores one short captioned moving record. The record shows the request, the backend log, the stored data, and the rendered list. It also stores still pictures of the list from before and after. Before saving, it checks the record and the log for a secret or real user data. They show mock rows only, so the record is kept.
+
+The level reached is `video`. `why_not_higher` states that the ladder has no higher level. `readiness_fix` is omitted. `visual.clip` is the moving record. The block file is `blueprint/work-orders/wo-1/evidence/task-flow.json`.
+
+```json
+{
+  "schema_version": "0.1.0",
+  "work_order_id": "wo-1",
+  "task_id": "task-flow",
+  "summary": "A request stores a record and the list shows that record.",
+  "criteria": [
+    {
+      "id": "ac-flow",
+      "text": "A request stores a record and the list shows that record.",
+      "result": "pass",
+      "proof": [
+        "blueprint/work-orders/wo-1/evidence/task-flow/clip.md"
+      ]
+    }
+  ],
+  "visual": {
+    "before": [
+      "blueprint/work-orders/wo-1/evidence/task-flow/before-list.md"
+    ],
+    "after": [
+      "blueprint/work-orders/wo-1/evidence/task-flow/after-list.md"
+    ],
+    "clip": "blueprint/work-orders/wo-1/evidence/task-flow/clip.md"
+  },
+  "tests": {
+    "passed": 2,
+    "failed": 0,
+    "new_failures": [],
+    "known_failures_still_failing": []
+  },
+  "risks": [
+    "The caption can skip a step when the list is slow to show the new record."
+  ],
+  "not_verified": [],
+  "ladder": {
+    "level": "video",
+    "why_not_higher": "The ladder has no higher level."
+  }
+}
+```
+
+Key fields: `visual.clip`, `visual.before`, `visual.after`, `ladder.level` `video`, `ladder.why_not_higher`, no `ladder.readiness_fix`. The passing criterion lists the clip as proof. `visual` is present and the level is `video`, which is one of the two levels the schema allows with `visual`.
 
 ## Completeness
 
@@ -211,6 +341,8 @@ Derived from [evidence-block-1.json](../schemas/examples/valid/evidence-block-1.
 
 The JSON file is `blueprint/work-orders/<work_order_id>/evidence/<task_id>.json`.
 
+The evidence capture skill writes that file. Artifact files for the same task sit at `blueprint/work-orders/<work_order_id>/evidence/<task_id>/`. Proof refs point at those files. The block file stays next to that directory.
+
 One file per task. Proof refs may point at other paths. Those paths are not this document. The files under `schemas/examples/` are fixtures. They are not a work order.
 
 ## Mock data and secrets
@@ -247,3 +379,5 @@ Invalid fixtures. Each breaks one rule. The sibling `.reason.txt` names that rul
 The evidence readiness audit checks whether an agent can produce real evidence for a repo on its own. The skill is [skills/evidence-readiness-audit/SKILL.md](../skills/evidence-readiness-audit/SKILL.md).
 
 The report is `blueprint/readiness-report.json`, validated by [schemas/v0/readiness-report.schema.json](../schemas/v0/readiness-report.schema.json). It records each check, the highest ladder level reachable for each evidence type, and the draft fix when one was opened.
+
+The capture skill reads this report when it fills a block. It copies `fix_pr` into `ladder.readiness_fix` when the level reached is below the target. It does not change the report and it does not fix a gap.
