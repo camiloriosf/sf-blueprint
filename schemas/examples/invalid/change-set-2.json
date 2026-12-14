@@ -1,0 +1,10 @@
+{
+  "schema_version": "0.1.0",
+  "change_set_id": "cs-1",
+  "goal": "Ship one shared change across the repos that use it.",
+  "spec_ref": "spec-1",
+  "acceptance": [],
+  "interface_agreements": [],
+  "children": ["child-1"],
+  "note": "extra"
+}

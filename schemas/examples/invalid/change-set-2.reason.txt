@@ -1,0 +1,1 @@
+Breaks additionalProperties: false on the ChangeSet object. The unknown top-level key "note" is not a field of the contract.

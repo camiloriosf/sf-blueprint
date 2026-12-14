@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/v0/child-work-order.schema.json",
+  "title": "ChildWorkOrder",
+  "description": "One child of a change set, for one code repo. The file is change-sets/<change_set_id>/children/<id>.json in the org skills repo. The work order it names lives in that code repo. Field rules and the cycle rule are in docs/change-sets.md. schema_version is the contracts version. State names are the WorkOrder states, including blocked.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "change_set_id",
+    "repo",
+    "work_order_id",
+    "depends_on",
+    "state"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Child id. Parent children entries and depends_on entries use this id. The file name is this id."
+    },
+    "change_set_id": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Id of the parent change set. The schema does not check that the parent file exists."
+    },
+    "repo": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque repository reference. Not an id. The schema does not interpret it."
+    },
+    "work_order_id": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Work order id in that repo. The schema does not check that the work order file exists."
+    },
+    "depends_on": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Child ids this child waits for. May be empty. The schema does not check that the ids exist, that they differ from this child's id, or that the graph has no cycle.",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "submitted",
+        "planned",
+        "running",
+        "interrupted",
+        "awaiting_merge",
+        "merged",
+        "blocked",
+        "failed",
+        "cancelled"
+      ],
+      "description": "Same names as WorkOrder state. The schema does not enforce transitions."
+    },
+    "pr_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque reference to this child's change request. Not an id. Omit when there is none."
+    },
+    "blocked_reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the child is blocked. Required when state is blocked. Optional otherwise."
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "allOf": [
+    {
+      "description": "When state is blocked, blocked_reason is required.",
+      "if": {
+        "properties": {
+          "state": {
+            "const": "blocked"
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "required": ["blocked_reason"]
+      }
+    }
+  ]
+}
