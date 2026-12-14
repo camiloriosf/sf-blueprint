@@ -1,0 +1,62 @@
+{
+  "schema_version": "0.1.0",
+  "repo": "repo-2",
+  "audited_at": "2026-12-13T18:30:00Z",
+  "checks": [
+    {
+      "id": "app-starts-headless",
+      "result": "pass",
+      "reason": "The app reached a ready state in one headless run inside an isolated container."
+    },
+    {
+      "id": "mock-data-and-accounts",
+      "result": "pass",
+      "reason": "Seed data and test accounts are present, and neither holds a real secret or real customer data."
+    },
+    {
+      "id": "services-stubbable",
+      "result": "pass",
+      "reason": "Every key service can be replaced by a stub that returns mock data, and the app still reaches a ready state."
+    },
+    {
+      "id": "ui-drivable-and-recordable",
+      "result": "partial",
+      "reason": "The visible surface can be driven headless, and a moving record cannot be captured."
+    },
+    {
+      "id": "end-to-end-trace",
+      "result": "partial",
+      "reason": "A request can be followed from entry to the response, and the logs for that request cannot be read."
+    },
+    {
+      "id": "cross-repo-run",
+      "result": "pass",
+      "reason": "This repo reached a ready state against another repo's branch inside the isolated container run."
+    }
+  ],
+  "evidence_types": [
+    {
+      "type": "video",
+      "highest_level_reachable": "screenshots",
+      "blocking_gap": "The surface can be driven and still pictures can be taken, and a moving record cannot be captured headless."
+    },
+    {
+      "type": "screenshots",
+      "highest_level_reachable": "video"
+    },
+    {
+      "type": "traces_logs",
+      "highest_level_reachable": "test_output",
+      "blocking_gap": "A request can be followed, and the logs for that same request cannot be read."
+    },
+    {
+      "type": "test_output",
+      "highest_level_reachable": "video"
+    },
+    {
+      "type": "text",
+      "highest_level_reachable": "video"
+    }
+  ],
+  "fix_pr": "changes/readiness-fix-1"
+}

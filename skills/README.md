@@ -15,7 +15,7 @@ Copy [skills/_template/](_template/) when adding a skill. The template is not a 
 | `scheduling` | required | Order work so overlapping scopes run one after another. | available |
 | `review-lane` | required | Record reviews and require every reviewer to pass. | available |
 | `fix-loop` | required | Retry a failed task within the attempt cap. | available |
-| `evidence-readiness-audit` | required | Open one draft PR that reports whether evidence is ready. | planned |
+| `evidence-readiness-audit` | required | Check whether an agent can produce real evidence alone, report each evidence type, and propose the fixes as one draft PR. | available |
 | `evidence-capture` | required | Record evidence for a change and state why capture stopped. | planned |
 | `update` | required | Preserve a customization when the base moves, and flag a stale override. | planned |
 | `planner` | optional | Propose a task plan for a work order. | available |

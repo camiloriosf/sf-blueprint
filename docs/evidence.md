@@ -241,3 +241,9 @@ Invalid fixtures. Each breaks one rule. The sibling `.reason.txt` names that rul
 | [evidence-block-1.json](../schemas/examples/invalid/evidence-block-1.json) | Missing `ladder`. [reason](../schemas/examples/invalid/evidence-block-1.reason.txt) |
 | [evidence-block-2.json](../schemas/examples/invalid/evidence-block-2.json) | A `pass` criterion with an empty proof list. [reason](../schemas/examples/invalid/evidence-block-2.reason.txt) |
 | [evidence-block-3.json](../schemas/examples/invalid/evidence-block-3.json) | `visual` present and `ladder.level` `text`. [reason](../schemas/examples/invalid/evidence-block-3.reason.txt) |
+
+## Readiness audit
+
+The evidence readiness audit checks whether an agent can produce real evidence for a repo on its own. The skill is [skills/evidence-readiness-audit/SKILL.md](../skills/evidence-readiness-audit/SKILL.md).
+
+The report is `blueprint/readiness-report.json`, validated by [schemas/v0/readiness-report.schema.json](../schemas/v0/readiness-report.schema.json). It records each check, the highest ladder level reachable for each evidence type, and the draft fix when one was opened.

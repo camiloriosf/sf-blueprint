@@ -1,0 +1,1 @@
+Breaks the check result enum: app-starts-headless has result "skipped", which is not pass, partial, or fail. Every other field matches the schema.
